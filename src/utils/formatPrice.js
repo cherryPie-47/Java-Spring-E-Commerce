@@ -5,4 +5,8 @@ function formatPrice(amount) {
 	}).format(amount);
 }
 
-export default formatPrice;
+function formatPriceCalculation(quantity, price) {
+	return Number(quantity) * Number(price).toFixed(2);
+}
+
+export { formatPrice, formatPriceCalculation };

@@ -3,6 +3,11 @@ const initialState = {
 	productsErrorMessage: null,
 	categoriesIsLoading: false,
 	categoriesErrorMessage: null,
+    cartIsLoading: false,
+    cartErrorMessage: null,
+	generalIsLoading: false,
+	generalErrorMessage: null,
+	// btnLoader: false,
 };
 
 const errorReducer = (state = initialState, action) => {
@@ -42,6 +47,48 @@ const errorReducer = (state = initialState, action) => {
 				...state,
 				categoriesIsLoading: false,
 				categoriesErrorMessage: action.payload,
+			};
+		case "USER_CART_IS_FETCHING":
+			return {
+				...state,
+				cartIsLoading: true,
+				cartErrorMessage: null,
+			};
+		case "USER_CART_IS_LOADING":
+			return {
+				...state,
+				cartIsLoading: true,
+				cartErrorMessage: null,
+			};
+		case "USER_CART_IS_SUCCESS":
+			return {
+				...state,
+				cartIsLoading: false,
+				cartErrorMessage: null,
+			};
+		case "USER_CART_IS_ERROR":
+			return {
+				...state,
+				cartIsLoading: false,
+				cartErrorMessage: action.payload,
+			};
+		case "GENERAL_IS_LOADING":
+			return {
+				...state,
+				generalIsLoading: true,
+				generalErrorMessage: null,
+			};
+		case "GENERAL_IS_SUCCESS":
+			return {
+				...state,
+				generalIsLoading: false,
+				generalErrorMessage: null,
+			};
+		case "GENERAL_IS_ERROR":
+			return {
+				...state,
+				generalIsLoading: false,
+				generalErrorMessage: action.payload,
 			};
 		default:
 			return state;

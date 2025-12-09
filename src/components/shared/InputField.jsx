@@ -23,6 +23,7 @@ function InputField({
 				type={type}
 				id={id}
 				placeholder={placeholder}
+				value={value}
 				className={`${
 					className ? className : ""
 				} border rounded-md outline-none bg-transparent text-slate-800 px-2 py-2 ${

@@ -1,6 +1,7 @@
 const initialState = {
 	user: null,
-	address: [],
+	addresses: [],
+	selectedAddress: {},
 };
 
 const authReducer = (state = initialState, action) => {
@@ -12,6 +13,25 @@ const authReducer = (state = initialState, action) => {
 			};
 		case "LOGOUT_USER":
 			return initialState;
+		case "FETCH_ADDRESSES":
+			return {
+				...state,
+				addresses: action.payload,
+			};
+		case "SELECT_ADDRESS":
+			return {
+				...state,
+				selectedAddress: action.payload,
+			};
+		case "DELETE_ADDRESS":
+			const addressToRemove = action.payload;
+			const newAddresses = state.addresses.filter(
+				(address) => address.addressId !== addressToRemove.addressId
+			);
+			return {
+				...state,
+				addresses: newAddresses,
+			};
 		default:
 			return state;
 	}

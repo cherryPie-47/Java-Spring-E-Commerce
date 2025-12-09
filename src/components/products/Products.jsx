@@ -9,7 +9,6 @@ import Loader from "../shared/Loader.jsx";
 import Paginations from "../shared/Paginations.jsx";
 
 function Products() {
-	// Hard code the product for now, we will fetch the product data later
 	const { productsIsLoading, productsErrorMessage } = useSelector((state) => state.errors);
 	const { products, categories, pagination } = useSelector((state) => state.products);
 	const dispatch = useDispatch();

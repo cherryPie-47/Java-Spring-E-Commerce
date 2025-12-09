@@ -21,13 +21,11 @@ function Login() {
 	} = useForm({ mode: "onTouched" });
 
 	const handleLogin = async (data) => {
-		console.log("Login button clicked");
 		dispatch(authenticateSigninUser(data, reset, navigate, setLoader, toast));
 	};
 	return (
 		<div className="min-h-[calc(100vh-64px)] flex justify-center items-center">
 			<form
-				action=""
 				onSubmit={handleSubmit(handleLogin)}
 				className="sm:w-[450px] w-[360px] shadow-custom px-4 sm:px-8 py-8 rounded-md"
 			>
@@ -42,9 +40,9 @@ function Login() {
 
 				<div className="flex flex-col gap-4">
 					<InputField
-						label={"Username"}
+						label="Username"
 						required
-						id={"username"}
+						id="username"
 						type="text"
 						register={register}
 						errors={errors}
@@ -54,9 +52,9 @@ function Login() {
 					/>
 
 					<InputField
-						label={"Password"}
+						label="Password"
 						required
-						id={"password"}
+						id="password"
 						type="password"
 						register={register}
 						errors={errors}

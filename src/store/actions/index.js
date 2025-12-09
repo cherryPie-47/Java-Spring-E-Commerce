@@ -24,7 +24,7 @@ const fetchProducts = (queryString) => async (dispatch) => {
 	} catch (error) {
 		dispatch({
 			type: "PRODUCTS_IS_ERROR",
-			payload: error?.response?.data || "Fail to fetch the products",
+			payload: error?.response?.data?.message || "Fail to fetch the products",
 		});
 		console.log(error);
 	}
@@ -54,7 +54,7 @@ const fetchCategories = (queryString) => async (dispatch) => {
 	} catch (error) {
 		dispatch({
 			type: "CATEGORIES_IS_ERROR",
-			payload: error?.response?.data || "Fail to fetch the categories",
+			payload: error?.response?.data?.message || "Fail to fetch the categories",
 		});
 	}
 };
@@ -132,6 +132,9 @@ const authenticateSigninUser =
 	(sendData, reset, navigate, setLoader, toast) => async (dispatch) => {
 		try {
 			setLoader(true);
+			dispatch({
+				type: "GENERAL_IS_LOADING",
+			});
 			const response = await api.post("/auth/signin", sendData);
 			const { data } = response;
 
@@ -141,11 +144,18 @@ const authenticateSigninUser =
 			});
 			localStorage.setItem("auth", JSON.stringify(data));
 
+			dispatch({
+				type: "GENERAL_IS_SUCCESS",
+			});
 			reset();
 			toast.success("Login Success");
 			navigate("/");
 		} catch (error) {
 			console.log(error);
+			dispatch({
+				type: "GENERAL_IS_ERROR",
+				payload: error?.response?.data?.message || "Internal Server Error",
+			});
 			toast.error(error?.response?.data?.message || "Internal Server Error");
 		} finally {
 			setLoader(false);
@@ -154,14 +164,25 @@ const authenticateSigninUser =
 
 const registerUser = (sendData, reset, navigate, setLoader, toast) => async (dispatch) => {
 	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
 		setLoader(true);
 		const response = await api.post("/auth/signup", sendData);
 		const { data } = response;
+
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
 		reset();
 		toast.success(data?.message || "User Registered Successfully");
 		navigate("/login");
 	} catch (error) {
 		console.log(error);
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Internal Server Error",
+		});
 		toast.error(error?.response?.data?.message || "Internal Server Error");
 	} finally {
 		setLoader(false);
@@ -176,6 +197,156 @@ const logoutUser = (navigate) => (dispatch) => {
 	navigate("/login");
 };
 
+// We want to keep the AddressModal to open when the action fail, so "setOpenAddressModal" is needed in this action
+const addOrUpdateAddress =
+	(sendData, addressId, setOpenAddressModal, setLoader, toast) => async (dispatch) => {
+		try {
+			dispatch({
+				type: "GENERAL_IS_LOADING",
+			});
+			setLoader(true);
+			if (!addressId) {
+				await api.post("/users/address", sendData); // Authentication cookie is automatically added to the request
+			} else {
+				await api.put(`/users/addresses/${addressId}`, sendData);
+			}
+
+			// const { user } = getState().auth; For token-based authentication, manually set the header with JWT token
+			// const { data } = await api.post("/address", sendData, {
+			//     headers: {Authorization: "Bearer" + user.jwtToken};
+			// });
+
+			setOpenAddressModal(false); // Close the pop-up if success
+			dispatch(fetchUserAddresses()); // Update Redux store after addition/update
+			dispatch({
+				type: "GENERAL_IS_SUCCESS",
+			});
+			toast.success("Address saved successfully");
+		} catch (error) {
+			console.log(error);
+			dispatch({
+				type: "GENERAL_IS_ERROR",
+				payload: error?.response?.data?.message || "Fail to add/update address to user",
+			});
+			toast.error(error?.response?.data?.message || "Fail to add/update address to user");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const fetchUserAddresses = () => async (dispatch, getState) => {
+	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+
+		const response = await api.get("/users/addresses");
+		const { data } = response;
+		dispatch({
+			type: "FETCH_ADDRESSES",
+			payload: data.addresses,
+		});
+		localStorage.setItem("addresses", JSON.stringify(getState().auth.addresses));
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Fail to fetch the addresses",
+		});
+	}
+};
+
+const selectUserAddress =
+	(sendData = {}) =>
+	(dispatch) => {
+		dispatch({
+			type: "SELECT_ADDRESS",
+			payload: sendData,
+		});
+	};
+
+const deleteUserAddress = (sendData, toast) => async (dispatch, getState) => {
+	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+
+		const response = await api.delete(`/users/addresses/${sendData}`);
+		const { data } = response;
+
+		dispatch({
+			type: "DELETE_ADDRESS",
+			payload: data,
+		});
+		localStorage.setItem("addresses", JSON.stringify(getState().auth.addresses));
+		dispatch(fetchUserAddresses()); // Update Redux store after deletion
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+		toast.success("Address deleted successfully");
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Fail to delete the addresses",
+		});
+		toast.error("Fail to delete the addresses");
+	}
+};
+
+const selectPaymentMethod = (sendData) => (dispatch) => {
+	dispatch({
+		type: "SELECT_PAYMENT_METHOD",
+		payload: sendData,
+	});
+};
+
+const createUserCart = (sendCartItems) => async (dispatch) => {
+	try {
+		dispatch({
+			type: "USER_CART_IS_LOADING",
+		});
+		const response = await api.post("/users/cart", sendCartItems);
+		dispatch(getUserCart());
+		dispatch({
+			type: "USER_CART_IS_SUCCESS",
+		});
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Fail to update cart items",
+		});
+	}
+};
+
+const getUserCart = () => async (dispatch, getState) => {
+	try {
+		dispatch({
+			type: "USER_CART_IS_FETCHING",
+		});
+		const response = await api.get("/users/cart");
+		const { data } = response;
+
+		dispatch({
+			type: "FETCH_USER_CART",
+			payload: data,
+		});
+		localStorage.setItem("cartItems", JSON.stringify(getState().carts.cart));
+		dispatch({
+			type: "USER_CART_IS_SUCCESS",
+		});
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "USER_CART_IS_ERROR",
+			payload: error?.response?.data?.message || "Fail to fetch user cart",
+		});
+	}
+};
 export {
 	fetchProducts,
 	fetchCategories,
@@ -185,4 +356,11 @@ export {
 	authenticateSigninUser,
 	registerUser,
 	logoutUser,
+	addOrUpdateAddress,
+	fetchUserAddresses,
+	selectUserAddress,
+	deleteUserAddress,
+	selectPaymentMethod,
+	createUserCart,
+	getUserCart,
 };

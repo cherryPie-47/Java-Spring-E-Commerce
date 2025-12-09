@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import ItemContent from "./ItemContent";
 import CartEmpty from "./CartEmpty";
-import formatPrice from "../../utils/formatPrice";
+import { formatPrice } from "../../utils/formatPrice";
 
 function Cart() {
 	const dispatch = useDispatch();

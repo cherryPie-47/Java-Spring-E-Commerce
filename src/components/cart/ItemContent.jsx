@@ -5,7 +5,7 @@ import SetQuantity from "./SetQuantity";
 import { useDispatch } from "react-redux";
 import { removeItemFromCart, updateCartQuantity } from "../../store/actions";
 import toast from "react-hot-toast";
-import formatPrice from "../../utils/formatPrice";
+import { formatPrice } from "../../utils/formatPrice";
 
 function ItemContent({ cartItem, cartId }) {
 	const { productId, productName, description, image, quantity, price, discount, specialPrice } =

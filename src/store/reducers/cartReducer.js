@@ -40,6 +40,15 @@ const cartReducer = (state = initialState, action) => {
 				...state,
 				cart: newCart,
 			};
+		case "FETCH_USER_CART":
+			const { cartId, products, totalPrice } = action.payload;
+			return {
+				...state,
+				totalPrice: totalPrice,
+				cartId: cartId,
+				cart: products,
+			};
+
 		default:
 			return state;
 	}
