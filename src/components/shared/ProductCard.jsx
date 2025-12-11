@@ -5,6 +5,7 @@ import truncateString from "../../utils/truncateString";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../../store/actions";
 import toast from "react-hot-toast";
+import { formatPrice } from "../../utils/formatPrice";
 function ProductCard({ product, about = false }) {
 	const { productId, productName, image, description, quantity, price, discount, specialPrice } =
 		product;
@@ -58,7 +59,7 @@ function ProductCard({ product, about = false }) {
 						{specialPrice ? (
 							<div>
 								<div className="flex flex-col">
-									<span className="text-gray-400 line-through">${Number(price).toFixed(2)}</span>
+									<span className="text-gray-400 line-through">{formatPrice(Number(price))}</span>
 									<span className="text-l font-semibold text-slate-700">
 										${Number(specialPrice).toFixed(2)}
 									</span>
@@ -68,7 +69,8 @@ function ProductCard({ product, about = false }) {
 						) : (
 							<div className="flex flex-col">
 								<span className="text-l font-bold text-slate-700">
-									{"   "}${Number(price).toFixed(2)}
+									{"   "}
+									{formatPrice(Number(price))}
 								</span>
 							</div>
 						)}

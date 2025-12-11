@@ -2,6 +2,7 @@ const initialState = {
 	user: null,
 	addresses: [],
 	selectedAddress: {},
+	clientSecret: null,
 };
 
 const authReducer = (state = initialState, action) => {
@@ -31,6 +32,17 @@ const authReducer = (state = initialState, action) => {
 			return {
 				...state,
 				addresses: newAddresses,
+			};
+		case "REMOVE_CLIENT_SECRET_AND_ADDRESS":
+			return {
+				...state,
+				selectedAddress: {},
+				clientSecret: null,
+			};
+		case "FETCH_CLIENT_SECRET":
+			return {
+				...state,
+				clientSecret: action.payload,
 			};
 		default:
 			return state;

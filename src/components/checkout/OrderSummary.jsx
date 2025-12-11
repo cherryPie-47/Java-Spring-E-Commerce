@@ -42,11 +42,7 @@ function OrderSummary({ totalPrice, cart, selectedAddress, paymentMethod }) {
 							<div className="space-y-2">
 								{cart.map((cartItem) => (
 									<div key={cartItem.productId} className="flex items-center">
-										<img
-											src={`${import.meta.env.VITE_BACK_END_URL}/images/${cartItem?.image}`}
-											alt="product"
-											className="w-12 h-12 rounded"
-										></img>
+										<img src={cartItem?.image} alt="product" className="w-12 h-12 rounded"></img>
 										<div className="text-slate-500">
 											<p>{cartItem?.productName}</p>
 											<p>

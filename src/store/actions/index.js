@@ -266,6 +266,7 @@ const selectUserAddress =
 			type: "SELECT_ADDRESS",
 			payload: sendData,
 		});
+		localStorage.setItem("selectedAddress", JSON.stringify(sendData));
 	};
 
 const deleteUserAddress = (sendData, toast) => async (dispatch, getState) => {
@@ -309,8 +310,8 @@ const createUserCart = (sendCartItems) => async (dispatch) => {
 		dispatch({
 			type: "USER_CART_IS_LOADING",
 		});
-		const response = await api.post("/users/cart", sendCartItems);
-		dispatch(getUserCart());
+		await api.post("/users/cart", sendCartItems);
+		await dispatch(getUserCart());
 		dispatch({
 			type: "USER_CART_IS_SUCCESS",
 		});
@@ -347,6 +348,74 @@ const getUserCart = () => async (dispatch, getState) => {
 		});
 	}
 };
+
+const stripeCreatePaymentSecret = (sendData) => async (dispatch, getState) => {
+	try {
+		dispatch({
+			type: "PAYMENT_IS_LOADING",
+		});
+		const selectedAddress = JSON.parse(localStorage.getItem("selectedAddress"));
+		sendData.addressId = selectedAddress.addressId;
+		sendData.building = selectedAddress.building;
+		sendData.street = selectedAddress.street;
+		sendData.state = selectedAddress.state;
+		sendData.country = selectedAddress.country;
+		sendData.zipcode = selectedAddress.zipcode;
+		const response = await api.post("users/order/stripe-client-secret", sendData);
+		const { data } = response;
+
+		dispatch({
+			type: "FETCH_CLIENT_SECRET",
+			payload: data,
+		});
+		localStorage.setItem("clientSecret", JSON.stringify(getState().auth.clientSecret));
+		dispatch({
+			type: "PAYMENT_IS_SUCCESS",
+		});
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "PAYMENT_IS_ERROR",
+			payload: error?.response?.data?.message || "Fail to create Stripe client secret",
+		});
+	}
+};
+
+const stripePaymentConfirmation = (sendData, toast) => async (dispatch) => {
+	try {
+		dispatch({
+			type: "PAYMENT_IS_LOADING",
+		});
+		const selectedAddress = JSON.parse(localStorage.getItem("selectedAddress"));
+		sendData.addressId = selectedAddress.addressId;
+		const response = await api.post("users/order/payments/online", sendData);
+		if (response.data) {
+			localStorage.removeItem("cartItems");
+			localStorage.removeItem("clientSecret");
+			dispatch({
+				type: "CLEAR_USER_CART",
+			});
+			dispatch({
+				type: "REMOVE_CLIENT_SECRET_AND_ADDRESS",
+			});
+			dispatch({
+				type: "PAYMENT_IS_SUCCESS",
+			});
+			toast.success("Order Accepted");
+		} else {
+			dispatch({
+				type: "PAYMENT_IS_ERROR",
+			});
+			setErrorMessage("Payment failed, please try again");
+		}
+	} catch (error) {
+		dispatch({
+			type: "PAYMENT_IS_ERROR",
+		});
+		console.log(error);
+		toast.error("Payment failed, please try again");
+	}
+};
 export {
 	fetchProducts,
 	fetchCategories,
@@ -363,4 +432,6 @@ export {
 	selectPaymentMethod,
 	createUserCart,
 	getUserCart,
+	stripeCreatePaymentSecret,
+	stripePaymentConfirmation,
 };

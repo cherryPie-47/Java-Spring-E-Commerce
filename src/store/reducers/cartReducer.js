@@ -40,15 +40,26 @@ const cartReducer = (state = initialState, action) => {
 				...state,
 				cart: newCart,
 			};
+		case "CLEAR_USER_CART":
+			return {
+				...state,
+				cart: [],
+				totalPrice: 0,
+				cartId: null,
+			};
 		case "FETCH_USER_CART":
 			const { cartId, products, totalPrice } = action.payload;
 			return {
 				...state,
 				totalPrice: totalPrice,
 				cartId: cartId,
-				cart: products,
+				cart: products.map((item) => {
+					return {
+						...item,
+						image: `${import.meta.env.VITE_BACK_END_URL}/images/${item.image}`,
+					};
+				}),
 			};
-
 		default:
 			return state;
 	}

@@ -3,8 +3,10 @@ const initialState = {
 	productsErrorMessage: null,
 	categoriesIsLoading: false,
 	categoriesErrorMessage: null,
-    cartIsLoading: false,
-    cartErrorMessage: null,
+	cartIsLoading: false,
+	cartErrorMessage: null,
+	paymentIsLoading: false,
+	paymentErrorMessage: null,
 	generalIsLoading: false,
 	generalErrorMessage: null,
 	// btnLoader: false,
@@ -71,6 +73,30 @@ const errorReducer = (state = initialState, action) => {
 				...state,
 				cartIsLoading: false,
 				cartErrorMessage: action.payload,
+			};
+		case "PAYMENT_IS_LOADING":
+			return {
+				...state,
+				paymentIsLoading: true,
+				paymentErrorMessage: null,
+			};
+		case "PAYMENT_IS_FETCHING":
+			return {
+				...state,
+				paymentIsLoading: true,
+				paymentErrorMessage: null,
+			};
+		case "PAYMENT_IS_SUCCESS":
+			return {
+				...state,
+				paymentIsLoading: false,
+				paymentErrorMessage: null,
+			};
+		case "PAYMENT_IS_ERROR":
+			return {
+				...state,
+				paymentIsLoading: false,
+				paymentErrorMessage: action.payload,
 			};
 		case "GENERAL_IS_LOADING":
 			return {

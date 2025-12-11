@@ -27,11 +27,8 @@ function PaymentMethod() {
 	}, [dispatch, cartId]);
 	return (
 		<div className="min-w-sm max-w-md mx-auto p-5 bg-white shadow-md rounded-lg border border-gray-200 mt-16">
-			<h1 className="text-2xl font-semibold mb-4">Payment Method</h1>
+			<h1 className="text-2xl font-semibold mb-2">Payment Method</h1>
 			<FormControl>
-				<FormLabel id="demo-controlled-radio-buttons-group" className="text-2xl font-semibold mb-4">
-					Select your preferred payment method
-				</FormLabel>
 				<RadioGroup
 					aria-label="payment method"
 					name="paymentMethod"
