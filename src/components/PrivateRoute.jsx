@@ -2,7 +2,7 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
 
-function PrivateRoute({ publicPage = false }) {
+function PrivateRoute({ isPublicPage = false, adminOnly = false }) {
 	const { user } = useSelector((state) => state.auth);
 
 	// Strict user check
@@ -14,10 +14,14 @@ function PrivateRoute({ publicPage = false }) {
 	// }
 	// return Object.keys(user).length === 0 ? <Navigate to="/login" /> : <Outlet />;
 
-	if (publicPage) {
+	if (isPublicPage) {
 		return user && user.id ? <Navigate to="/" /> : <Outlet />;
 	}
-	return user.id ? <Outlet /> : <Navigate to="/login" />;
+	if (adminOnly) {
+		const isAdmin = user && user.id && user.roles.includes("ROLE_ADMIN");
+		return isAdmin ? <Outlet /> : <Navigate to="/" />;
+	}
+	return user && user.id ? <Outlet /> : <Navigate to="/login" />;
 }
 
 export default PrivateRoute;

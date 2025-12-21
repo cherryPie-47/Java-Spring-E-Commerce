@@ -1,18 +1,52 @@
 function InputField({
-	label,
 	id,
+	label,
 	type,
-	errors,
-	register,
-	required,
 	message,
-	className,
+	placeholder,
+	required,
 	min,
 	value,
-	placeholder,
+	errors,
+	register,
+	textarea,
+	rows,
+	className,
 }) {
+	if (textarea) {
+		return (
+			<div className="flex flex-col w-full gap-2">
+				<label
+					htmlFor={id}
+					className={`${className ? className : ""} font-semibold text-sm text-slate-800`}
+				>
+					{label}
+				</label>
+				<textarea
+					type={type}
+					id={id}
+					placeholder={placeholder}
+					value={value}
+					rows={rows}
+					className={`${
+						className ? className : ""
+					} border rounded-md outline-none bg-transparent text-slate-800 px-2 py-2 ${
+						errors[id]?.message ? "border-rose-500" : "border-slate-700"
+					}`}
+					{...register(id, {
+						required: { value: required, message },
+					})}
+				/>
+
+				{errors[id]?.message && (
+					<span className="text-sm font-semibold text-rose-600">{errors[id]?.message}</span>
+				)}
+			</div>
+		);
+	}
+
 	return (
-		<div className="flex flex-col w-full gap-1">
+		<div className="flex flex-col w-full gap-2">
 			<label
 				htmlFor={id}
 				className={`${className ? className : ""} font-semibold text-sm text-slate-800`}

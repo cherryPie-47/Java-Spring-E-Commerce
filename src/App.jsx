@@ -13,6 +13,12 @@ import PrivateRoute from "./components/PrivateRoute";
 import Register from "./components/auth/Register";
 import Checkout from "./components/checkout/Checkout";
 import PaymentConfirmation from "./components/checkout/PaymentConfirmation";
+import AdminLayout from "./components/admin/AdminLayout";
+import Dashboard from "./components/admin/dashboard/Dashboard";
+import AdminProducts from "./components/admin/products/AdminProducts";
+import Categories from "./components/admin/categories/Categories";
+import Sellers from "./components/admin/sellers/Sellers";
+import Orders from "./components/admin/orders/Orders";
 
 function App() {
 	return (
@@ -31,7 +37,17 @@ function App() {
 						<Route path="/order-confirm" element={<PaymentConfirmation />} />
 					</Route>
 
-					<Route path="/" element={<PrivateRoute publicPage />}>
+					<Route path="/" element={<PrivateRoute adminOnly />}>
+						<Route path="/admin" element={<AdminLayout />}>
+							<Route path="" element={<Dashboard />} />
+							<Route path="orders" element={<Orders />} />
+							<Route path="products" element={<AdminProducts />} />
+							<Route path="categories" element={<Categories />} />
+							<Route path="sellers" element={<Sellers />} />
+						</Route>
+					</Route>
+
+					<Route path="/" element={<PrivateRoute isPublicPage />}>
 						<Route path="/login" element={<Login />} />
 						<Route path="/register" element={<Register />} />
 					</Route>

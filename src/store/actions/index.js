@@ -13,7 +13,7 @@ const fetchProducts = (queryString) => async (dispatch) => {
 			payload: data.content,
 			pageNumber: data.pageNumber,
 			pageSize: data.pageSize,
-			totalElement: data.totalElement,
+			totalElements: data.totalElements,
 			totalPages: data.totalPages,
 			lastPage: data.lastPage,
 		});
@@ -405,15 +405,453 @@ const stripePaymentConfirmation = (sendData, toast) => async (dispatch) => {
 		} else {
 			dispatch({
 				type: "PAYMENT_IS_ERROR",
+				payload: error?.response?.data?.message || "Payment failed, please try again",
 			});
-			setErrorMessage("Payment failed, please try again");
 		}
 	} catch (error) {
 		dispatch({
 			type: "PAYMENT_IS_ERROR",
+			payload: error?.response?.data?.message || "Payment failed, please try again",
 		});
 		console.log(error);
 		toast.error("Payment failed, please try again");
+	}
+};
+
+const fetchDashboardAnalytics = () => async (dispatch) => {
+	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+		const response = await api.get("admin/app/analytics");
+		const { data } = response;
+
+		dispatch({
+			type: "FETCH_ANALYTICS",
+			payload: data,
+		});
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+	} catch (error) {
+		console.log(error);
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to fetch analytics data",
+		});
+	}
+};
+
+const fetchDashboardOrders = (queryString) => async (dispatch) => {
+	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+
+		const response = await api.get(`/admin/orders?${queryString}`);
+		const { data } = response;
+		dispatch({
+			type: "FETCH_DASHBOARD_ORDERS",
+			payload: data.content,
+			pageNumber: data.pageNumber,
+			pageSize: data.pageSize,
+			totalElements: data.totalElements,
+			totalPages: data.totalPages,
+			lastPage: data.lastPage,
+		});
+
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+	} catch (error) {
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to fetch dashboard orders",
+		});
+		console.log(error);
+	}
+};
+const updateDashboardOrderStatus =
+	(orderId, newOrderStatus, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "GENERAL_IS_LOADING",
+			});
+
+			const response = await api.put(`/admin/orders/${orderId}/status`, {
+				orderStatus: newOrderStatus,
+			});
+			const { data } = response;
+			dispatch({
+				type: "UPDATE_ORDER_STATUS",
+				payload: data,
+			});
+
+			dispatch({
+				type: "GENERAL_IS_SUCCESS",
+			});
+			setOpen(false);
+			toast.success("Order status updated successfully");
+		} catch (error) {
+			dispatch({
+				type: "GENERAL_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to update order status",
+			});
+			console.log(error);
+			setOpen(false);
+			toast.error("Failed to update order status");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const fetchDashboardProducts = (queryString) => async (dispatch) => {
+	try {
+		dispatch({
+			type: "PRODUCTS_IS_FETCHING",
+		});
+
+		const response = await api.get(`/admin/products?${queryString}`);
+		const { data } = response;
+		dispatch({
+			type: "FETCH_DASHBOARD_PRODUCTS",
+			payload: data.content,
+			pageNumber: data.pageNumber,
+			pageSize: data.pageSize,
+			totalElements: data.totalElements,
+			totalPages: data.totalPages,
+			lastPage: data.lastPage,
+		});
+
+		dispatch({
+			type: "PRODUCTS_IS_SUCCESS",
+		});
+	} catch (error) {
+		dispatch({
+			type: "PRODUCTS_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to fetch the products",
+		});
+		console.log(error);
+	}
+};
+
+const addNewDashboardProduct =
+	(categoryId, newProduct, reset, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "PRODUCTS_IS_ADDING",
+			});
+
+			const response = await api.post(`/admin/categories/${categoryId}/product`, newProduct);
+			const { data } = response;
+			dispatch({
+				type: "ADD_DASHBOARD_PRODUCT",
+				payload: data,
+			});
+
+			dispatch({
+				type: "PRODUCTS_IS_SUCCESS",
+			});
+			reset();
+			toast.success("New product added");
+			setOpen(false);
+			dispatch(fetchDashboardProducts()); // We can call the fetch API again, or get the response data and update Redux store manually
+		} catch (error) {
+			dispatch({
+				type: "PRODUCTS_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to add new product",
+			});
+			console.log(error);
+			toast.error("Failed to add new product");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const updateDashboardProduct =
+	(productId, updatedProduct, reset, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "PRODUCTS_IS_LOADING",
+			});
+
+			const response = await api.put(`/admin/products/${productId}`, updatedProduct);
+			const { data } = response;
+			dispatch({
+				type: "UPDATE_DASHBOARD_PRODUCT",
+				payload: data,
+			});
+
+			dispatch({
+				type: "PRODUCTS_IS_SUCCESS",
+			});
+			reset();
+			toast.success("Product updated successfully");
+			setOpen(false);
+		} catch (error) {
+			dispatch({
+				type: "PRODUCTS_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to update the product",
+			});
+			console.log(error);
+			toast.error("Failed to update the product");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const deleteDashboardProduct = (productId, setOpen, setLoader, toast) => async (dispatch) => {
+	try {
+		setLoader(true);
+		dispatch({
+			type: "PRODUCTS_IS_LOADING",
+		});
+
+		// This API does not have response data
+		await api.delete(`/admin/products/${productId}`);
+		dispatch({
+			type: "DELETE_DASHBOARD_PRODUCT",
+		});
+
+		dispatch({
+			type: "PRODUCTS_IS_SUCCESS",
+		});
+		toast.success("Product deleted successfully");
+		setOpen(false);
+		dispatch(fetchDashboardProducts()); // We can call the fetch API again, or get the response data and update Redux store manually
+	} catch (error) {
+		dispatch({
+			type: "PRODUCTS_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to delete the product",
+		});
+		console.log(error);
+		toast.error("Failed to delete the product");
+	} finally {
+		setLoader(false);
+	}
+};
+
+const uploadDashboardProductImage =
+	(productId, selectedImage, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "PRODUCTS_IS_LOADING",
+			});
+
+			const response = await api.put(`admin/products/${productId}/image`, selectedImage);
+			const { data } = response;
+			dispatch({
+				type: "UPLOAD_DASHBOARD_PRODUCT_IMAGE",
+				payload: data,
+			});
+
+			dispatch({
+				type: "PRODUCTS_IS_SUCCESS",
+			});
+			toast.success("Product image upload successfully");
+			setOpen(false);
+		} catch (error) {
+			dispatch({
+				type: "PRODUCTS_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to upload the product image",
+			});
+			console.log(error);
+			toast.error("Failed to upload the product image");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const fetchDashboardCategories = (queryString) => async (dispatch) => {
+	try {
+		dispatch({
+			type: "CATEGORIES_IS_FETCHING",
+		});
+
+		const response = await api.get(`/admin/categories?${queryString}`);
+		const { data } = response;
+		dispatch({
+			type: "FETCH_DASHBOARD_CATEGORIES",
+			payload: data.content,
+			pageNumber: data.pageNumber,
+			pageSize: data.pageSize,
+			totalElements: data.totalElements,
+			totalPages: data.totalPages,
+			lastPage: data.lastPage,
+		});
+
+		dispatch({
+			type: "CATEGORIES_IS_SUCCESS",
+		});
+	} catch (error) {
+		dispatch({
+			type: "CATEGORIES_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to fetch the categories",
+		});
+		console.log(error);
+	}
+};
+
+const addNewDashboardCategory =
+	(newCategory, reset, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "CATEGORIES_IS_LOADING",
+			});
+
+			const response = await api.post(`/admin/category`, newCategory);
+			const { data } = response;
+			dispatch({
+				type: "ADD_DASHBOARD_CATEGORY",
+				payload: data,
+			});
+
+			dispatch({
+				type: "CATEGORIES_IS_SUCCESS",
+			});
+			reset();
+			toast.success("New category added");
+			setOpen(false);
+			dispatch(fetchDashboardCategories);
+		} catch (error) {
+			dispatch({
+				type: "CATEGORIES_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to add new category",
+			});
+			console.log(error);
+			toast.error("Failed to add new category");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const updateDashboardCategory =
+	(categoryId, updatedCategory, reset, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "CATEGORIES_IS_LOADING",
+			});
+
+			const response = await api.put(`/admin/categories/${categoryId}`, updatedCategory);
+			const { data } = response;
+			dispatch({
+				type: "UPDATE_DASHBOARD_CATEGORY",
+				payload: data,
+			});
+
+			dispatch({
+				type: "CATEGORIES_IS_SUCCESS",
+			});
+			reset();
+			toast.success("Category updated successfully");
+			setOpen(false);
+		} catch (error) {
+			dispatch({
+				type: "CATEGORIES_IS_ERROR",
+				payload: error?.response?.data?.message || "Failed to update the Category",
+			});
+			console.log(error);
+			toast.error("Failed to update the Category");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const deleteDashboardCategory = (categoryId, setOpen, setLoader, toast) => async (dispatch) => {
+	try {
+		setLoader(true);
+		dispatch({
+			type: "CATEGORIES_IS_LOADING",
+		});
+
+		// This API does not have response data
+		await api.delete(`/admin/categories/${categoryId}`);
+		dispatch({
+			type: "DELETE_DASHBOARD_CATEGORY",
+		});
+
+		dispatch({
+			type: "CATEGORIES_IS_SUCCESS",
+		});
+		toast.success("Category deleted successfully");
+		setOpen(false);
+		dispatch(fetchDashboardCategories); // We can call the fetch API again, or get the response data and update Redux store manually
+	} catch (error) {
+		dispatch({
+			type: "CATEGORIES_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to delete the category",
+		});
+		console.log(error);
+		toast.error("Failed to delete the category");
+	} finally {
+		setLoader(false);
+	}
+};
+
+const fetchDashboardSellers = () => async (dispatch) => {
+	try {
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+
+		const response = await api.get(`/auth/sellers`);
+		const { data } = response;
+		dispatch({
+			type: "FETCH_DASHBOARD_SELLERS",
+			payload: data.content,
+			pageNumber: data.pageNumber,
+			pageSize: data.pageSize,
+			totalElements: data.totalElements,
+			totalPages: data.totalPages,
+			lastPage: data.lastPage,
+		});
+
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+	} catch (error) {
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to fetch the sellers",
+		});
+		console.log(error);
+	}
+};
+
+const addNewDashboardSeller = (newSeller, reset, setOpen, setLoader, toast) => async (dispatch) => {
+	try {
+		setLoader(true);
+		dispatch({
+			type: "GENERAL_IS_LOADING",
+		});
+		newSeller = { ...newSeller, roles: ["user", "seller"] };
+		await api.post(`/auth/signup`, newSeller);
+
+		dispatch({
+			type: "REGISTER_DASHBOARD_SELLER",
+		});
+
+		dispatch({
+			type: "GENERAL_IS_SUCCESS",
+		});
+		reset();
+		toast.success("Seller registered successfully");
+		setOpen(false);
+		dispatch(fetchDashboardSellers());
+	} catch (error) {
+		dispatch({
+			type: "GENERAL_IS_ERROR",
+			payload: error?.response?.data?.message || "Failed to register the sellers",
+		});
+		console.log(error);
+	} finally {
+		setLoader(false);
 	}
 };
 export {
@@ -434,4 +872,18 @@ export {
 	getUserCart,
 	stripeCreatePaymentSecret,
 	stripePaymentConfirmation,
+	fetchDashboardAnalytics,
+	fetchDashboardOrders,
+	updateDashboardOrderStatus,
+	fetchDashboardProducts,
+	addNewDashboardProduct,
+	updateDashboardProduct,
+	deleteDashboardProduct,
+	uploadDashboardProductImage,
+	fetchDashboardCategories,
+	addNewDashboardCategory,
+	updateDashboardCategory,
+	deleteDashboardCategory,
+	fetchDashboardSellers,
+	addNewDashboardSeller,
 };

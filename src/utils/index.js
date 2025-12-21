@@ -1,3 +1,4 @@
+import { FaBoxOpen, FaHome, FaShoppingCart, FaStore, FaThList } from "react-icons/fa";
 import { bannerImg1, bannerImg2, bannerImg3 } from "./contant";
 
 const bannersList = [
@@ -24,4 +25,33 @@ const bannersList = [
 	},
 ];
 
-export { bannersList };
+const adminNagivation = [
+	{
+		name: "Dashboard",
+		href: "/admin",
+		icon: FaHome,
+		isSelected: true,
+	},
+	{
+		name: "Orders",
+		href: "/admin/orders",
+		icon: FaShoppingCart,
+	},
+	{
+		name: "Products",
+		href: "/admin/products",
+		icon: FaBoxOpen,
+	},
+	{
+		name: "Categories",
+		href: "/admin/categories",
+		icon: FaThList,
+	},
+	{
+		name: "Sellers",
+		href: "/admin/sellers",
+		icon: FaStore,
+	},
+];
+
+export { bannersList, adminNagivation };

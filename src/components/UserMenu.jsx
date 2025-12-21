@@ -9,12 +9,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { LuShoppingCart } from "react-icons/lu";
 import { IoExitOutline } from "react-icons/io5";
 import { logoutUser } from "../store/actions";
+import { FaUserShield } from "react-icons/fa";
 
 function UserMenu() {
 	const [anchorEl, setAnchorEl] = useState(null);
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
 	const open = Boolean(anchorEl);
+
 	const handleClick = (event) => {
 		setAnchorEl(event.currentTarget);
 	};
@@ -25,6 +27,7 @@ function UserMenu() {
 		dispatch(logoutUser(navigate));
 	};
 	const { user } = useSelector((state) => state.auth);
+	const isAdmin = user && user?.roles.includes("ROLE_ADMIN");
 
 	return (
 		<div>
@@ -59,6 +62,15 @@ function UserMenu() {
 						<span className="text-[16px] font-semibold ml-1">Order</span>
 					</MenuItem>
 				</Link>
+
+				{isAdmin && (
+					<Link to="/admin">
+						<MenuItem onClick={handleClose} className="flex gap-2">
+							<FaUserShield size={16} />
+							<span className="text-[16px] font-semibold ml-1">Admin Panel</span>
+						</MenuItem>
+					</Link>
+				)}
 
 				<MenuItem onClick={handleLogout} className="flex gap-2">
 					<div className="w-full flex items-center text-white font-semibold rounded-sm bg-button-gradient px-4 py-2 gap-2">

@@ -1,0 +1,26 @@
+import { useDispatch } from "react-redux";
+import { useSearchParams } from "react-router-dom";
+import { fetchDashboardOrders } from "../store/actions";
+import { useEffect } from "react";
+
+function useDashboardOrderFilter() {
+	const [searchParams] = useSearchParams();
+	const dispatch = useDispatch();
+
+	useEffect(() => {
+		const sortOrder = searchParams.get("sortby") || "asc";
+		const currentPage = searchParams.get("page") ? Number(searchParams.get("page")) : 1;
+		const pageSize = searchParams.get("size") ? Number(searchParams.get("size")) : 15;
+
+		const queryParams = new URLSearchParams();
+		queryParams.set("sortOrder", sortOrder);
+
+		queryParams.set("pageNumber", currentPage - 1);
+		queryParams.set("pageSize", pageSize);
+
+		const queryString = queryParams.toString();
+		dispatch(fetchDashboardOrders(queryString));
+	}, [dispatch, searchParams]);
+}
+
+export default useDashboardOrderFilter;

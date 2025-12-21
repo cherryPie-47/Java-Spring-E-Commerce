@@ -1,5 +1,7 @@
 const initialState = {
 	user: null,
+	dashboardSellers: null,
+	dashboardPagination: {},
 	addresses: [],
 	selectedAddress: {},
 	clientSecret: null,
@@ -44,6 +46,22 @@ const authReducer = (state = initialState, action) => {
 				...state,
 				clientSecret: action.payload,
 			};
+		case "FETCH_DASHBOARD_SELLERS":
+			const dashboardSellers = action.payload;
+			return {
+				...state,
+				dashboardSellers,
+				dashboardPagination: {
+					...state.dashboardPagination,
+					pageNumber: action.pageNumber,
+					pageSize: action.pageSize,
+					totalElements: action.totalElements,
+					totalPages: action.totalPages,
+					lastPage: action.lastPage,
+				},
+			};
+		case "REGISTER_DASHBOARD_SELLER":
+			return state;
 		default:
 			return state;
 	}

@@ -45,63 +45,63 @@ function AddressForm({ selectedAddress, setOpenAddressModal }) {
 
 				<div className="flex flex-col gap-4">
 					<InputField
-						label="Building Name"
-						required
 						id="building"
+						label="Building Name"
 						type="text"
-						register={register}
-						errors={errors}
 						message="*Building name is required"
 						placeholder="Enter building name"
+						required
 						min={4}
+						register={register}
+						errors={errors}
 					/>
 
 					<InputField
-						label="Street"
-						required
 						id="street"
+						label="Street"
 						type="text"
-						register={register}
-						errors={errors}
 						message="*Street name is required"
 						placeholder="Enter street name"
+						required
 						min={4}
+						register={register}
+						errors={errors}
 					/>
 
 					<InputField
-						label="State"
-						required
 						id="state"
+						label="State"
 						type="text"
-						register={register}
-						errors={errors}
 						message="*State name is required"
 						placeholder="Enter state name"
+						required
 						min={4}
+						register={register}
+						errors={errors}
 					/>
 
 					<InputField
-						label="Zip Code"
-						required
 						id="zipcode"
+						label="Zip Code"
 						type="text"
-						register={register}
-						errors={errors}
 						message="*Zip code is required"
 						placeholder="Enter zip code"
+						required
 						min={4}
+						register={register}
+						errors={errors}
 					/>
 
 					<InputField
-						label="Country"
-						required
 						id="country"
+						label="Country"
 						type="text"
-						register={register}
-						errors={errors}
 						message="*Country name is required"
 						placeholder="Enter country name"
+						required
 						min={4}
+						register={register}
+						errors={errors}
 					/>
 
 					<button

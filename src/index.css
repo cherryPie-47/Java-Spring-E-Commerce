@@ -16,5 +16,7 @@
 
 	--background-image-custom-gradient1: linear-gradient(to right, #3d516b, #1a253b);
 
+	--background-image-custom-gradient2: linear-gradient(to right, #13274d, #0c1e40);
+
 	--background-image-button-gradient: linear-gradient(to right, #7e22ce, #ef4444);
 }
