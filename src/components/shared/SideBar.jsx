@@ -1,20 +1,21 @@
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { FaTachometerAlt } from "react-icons/fa";
-import { adminNagivation } from "../../utils";
+import { adminNagivation, sellerNagivation } from "../../utils";
 import classNames from "classnames";
 
 function SideBar({ isProfileLayout = false }) {
 	const pathname = useLocation().pathname;
 	const { user } = useSelector((state) => state.auth);
+	const isAdmin = user && user.id && user.roles.includes("ROLE_ADMIN");
 
-	const sideBarLayout = adminNagivation;
+	const sideBarLayout = isAdmin ? adminNagivation : sellerNagivation;
 
 	return (
 		<div className="flex flex-col grow overflow-y-auto bg-custom-gradient2 gap-y-7 px-6 pb-4">
 			<div className="flex h-16 shrink-0 gap-x-3 pt-2">
 				<FaTachometerAlt className="h-8 w-8 text-indigo-500" />
-				<h1 className="text-white text-xl font-bold">Admin Panel</h1>
+				<h1 className="text-white text-xl font-bold">{isAdmin ? "Admin Panel" : "Seller Panel"}</h1>
 			</div>
 
 			<nav className="flex flex-1 flex-col">

@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { updateDashboardOrderStatus } from "../../../store/actions";
 
-function UpdateOrderForm({ setOpen, selectedId, selectedOrder, loader, setLoader }) {
+function UpdateOrderForm({ isAdmin, setOpen, selectedId, selectedOrder, loader, setLoader }) {
 	const blue500 = "#3b82f6";
 	const blue600 = "#2563eb";
 
@@ -24,7 +24,7 @@ function UpdateOrderForm({ setOpen, selectedId, selectedOrder, loader, setLoader
 			setError("Order status is required");
 			return;
 		}
-		dispatch(updateDashboardOrderStatus(selectedId, orderStatus, setOpen, setLoader, toast));
+		dispatch(updateDashboardOrderStatus(selectedId, orderStatus, isAdmin, setOpen, setLoader, toast));
 	};
 	const close = () => {
 		setOpen(false);

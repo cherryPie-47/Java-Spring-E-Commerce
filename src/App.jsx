@@ -37,7 +37,7 @@ function App() {
 						<Route path="/order-confirm" element={<PaymentConfirmation />} />
 					</Route>
 
-					<Route path="/" element={<PrivateRoute adminOnly />}>
+					<Route path="/" element={<PrivateRoute authorizedOnly />}>
 						<Route path="/admin" element={<AdminLayout />}>
 							<Route path="" element={<Dashboard />} />
 							<Route path="orders" element={<Orders />} />

@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { fetchDashboardOrders } from "../store/actions";
 import { useEffect } from "react";
 
-function useDashboardOrderFilter() {
+function useDashboardOrderFilter(isAdmin = false) {
 	const [searchParams] = useSearchParams();
 	const dispatch = useDispatch();
 
@@ -19,7 +19,7 @@ function useDashboardOrderFilter() {
 		queryParams.set("pageSize", pageSize);
 
 		const queryString = queryParams.toString();
-		dispatch(fetchDashboardOrders(queryString));
+		dispatch(fetchDashboardOrders(queryString, isAdmin));
 	}, [dispatch, searchParams]);
 }
 

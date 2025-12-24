@@ -64,7 +64,7 @@ const productReducer = (state = initialState, action) => {
 			if (state.dashboardProducts === null) {
 				return {
 					...state,
-					dashboardProducts: newProduct,
+					dashboardProducts: [newProduct],
 				};
 			} else {
 				const newDashboardProducts = [...state.dashboardProducts, newProduct];
@@ -73,9 +73,14 @@ const productReducer = (state = initialState, action) => {
 					dashboardProducts: newDashboardProducts,
 				};
 			}
-		// THIS ACTION IS ONLY FOR LOGGING PURPOSE, AS WE WILL FETCH THE NEW PRODUCTS AFTER DELETION
 		case "DELETE_DASHBOARD_PRODUCT":
-			return { ...state };
+			const deletedProduct = action.payload;
+			return {
+				...state,
+				dashboardProducts: state.dashboardProducts.filter(
+					(product) => product.productId !== deletedProduct.productId
+				),
+			};
 		case "FETCH_CATEGORIES":
 			return {
 				...state,
@@ -99,7 +104,7 @@ const productReducer = (state = initialState, action) => {
 			if (state.dashboardCategories === null) {
 				return {
 					...state,
-					dashboardCategories: newCategory,
+					dashboardCategories: [newCategory],
 				};
 			} else {
 				const newDashboardCategories = [...state.dashboardCategories, newCategory];
@@ -120,9 +125,14 @@ const productReducer = (state = initialState, action) => {
 				...state,
 				dashboardCategories: newDashboardCategories,
 			};
-		// THIS ACTION IS ONLY FOR LOGGING PURPOSE, AS WE WILL FETCH THE NEW CATEGORIES AFTER DELETION
 		case "DELETE_DASHBOARD_CATEGORY":
-			return { ...state };
+			const deletedCategory = action.payload;
+			return {
+				...state,
+				dashboardCategories: state.dashboardCategories.filter(
+					(category) => category.categoryId !== deletedCategory.categoryId
+				),
+			};
 		default:
 			return state;
 	}

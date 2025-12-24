@@ -83,6 +83,19 @@ function CategoryTable({ categoriesInfo, pagination }) {
 					<h1 className="text-slate-700 font-semibold text-center text-2xl pb-6">
 						No category created yet
 					</h1>
+
+					<Modal
+						isOpen={openCategoryAddModal}
+						setOpen={setOpenCategoryAddModal}
+						title={"Add New Category"}
+					>
+						<CategoryForm
+							setOpen={setOpenCategoryAddModal}
+							isUpdateForm={false}
+							loader={loader}
+							setLoader={setLoader}
+						/>
+					</Modal>
 				</div>
 			) : (
 				<div>

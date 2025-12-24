@@ -28,6 +28,7 @@ function UserMenu() {
 	};
 	const { user } = useSelector((state) => state.auth);
 	const isAdmin = user && user?.roles.includes("ROLE_ADMIN");
+	const isSeller = user && user?.roles.includes("ROLE_SELLER");
 
 	return (
 		<div>
@@ -63,11 +64,13 @@ function UserMenu() {
 					</MenuItem>
 				</Link>
 
-				{isAdmin && (
-					<Link to="/admin">
+				{(isAdmin || isSeller) && (
+					<Link to={isAdmin ? "/admin" : "/admin/orders"}>
 						<MenuItem onClick={handleClose} className="flex gap-2">
 							<FaUserShield size={16} />
-							<span className="text-[16px] font-semibold ml-1">Admin Panel</span>
+							<span className="text-[16px] font-semibold ml-1">
+								{isAdmin ? "Admin Panel" : "Seller Panel"}
+							</span>
 						</MenuItem>
 					</Link>
 				)}

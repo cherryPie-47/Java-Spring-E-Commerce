@@ -13,7 +13,7 @@ import ImageUploadForm from "./ImageUploadForm";
 import ProductViewModal from "../../shared/ProductViewModal";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
-function ProductTable({ productsInfo, pagination }) {
+function ProductTable({ isAdmin, productsInfo, pagination }) {
 	const [currentPage, setCurrentPage] = useState(pagination?.pageNumber + 1 || 1);
 	const [openProductUpdateModal, setOpenProductUpdateModal] = useState(false);
 	const [openProductAddModal, setOpenProductAddModal] = useState(false);
@@ -79,7 +79,13 @@ function ProductTable({ productsInfo, pagination }) {
 	const handleConfirmedDelete = () => {
 		if (selectedProduct) {
 			dispatch(
-				deleteDashboardProduct(selectedProduct?.id, setOpenProductDeleteModal, setLoader, toast)
+				deleteDashboardProduct(
+					selectedProduct?.id,
+					isAdmin,
+					setOpenProductDeleteModal,
+					setLoader,
+					toast
+				)
 			);
 		}
 	};
@@ -118,6 +124,15 @@ function ProductTable({ productsInfo, pagination }) {
 					<h1 className="text-slate-700 font-semibold text-center text-2xl pb-6">
 						No product created yet
 					</h1>
+
+					<Modal isOpen={openProductAddModal} setOpen={setOpenProductAddModal} title={"Add New Product"}>
+						<ProductForm
+							setOpen={setOpenProductAddModal}
+							isUpdateForm={false}
+							loader={loader}
+							setLoader={setLoader}
+						/>
+					</Modal>
 				</div>
 			) : (
 				<div>
@@ -161,6 +176,7 @@ function ProductTable({ productsInfo, pagination }) {
 								selectedId={selectedProduct?.id}
 								selectedProduct={selectedProduct}
 								isUpdateForm={openProductUpdateModal ? true : false}
+								isAdmin={isAdmin}
 								loader={loader}
 								setLoader={setLoader}
 							/>
@@ -183,6 +199,7 @@ function ProductTable({ productsInfo, pagination }) {
 							<ImageUploadForm
 								setOpen={setOpenProductImageModal}
 								selectedId={selectedProduct?.id}
+								isAdmin={isAdmin}
 								loader={loader}
 								setLoader={setLoader}
 							/>

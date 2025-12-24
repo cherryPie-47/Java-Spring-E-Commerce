@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { uploadDashboardProductImage } from "../../../store/actions";
 
-function ImageUploadForm({ setOpen, selectedId, loader, setLoader }) {
+function ImageUploadForm({ setOpen, selectedId, isAdmin, loader, setLoader }) {
 	const blue500 = "#3b82f6";
 	const blue600 = "#2563eb";
 	const dispatch = useDispatch();
@@ -46,7 +46,7 @@ function ImageUploadForm({ setOpen, selectedId, loader, setLoader }) {
 		}
 		const formData = new FormData();
 		formData.append("image", selectedFile);
-		dispatch(uploadDashboardProductImage(selectedId, formData, setOpen, setLoader, toast));
+		dispatch(uploadDashboardProductImage(selectedId, formData, isAdmin, setOpen, setLoader, toast));
 	};
 
 	return (

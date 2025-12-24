@@ -9,7 +9,9 @@ function Orders() {
 	const { dashboardOrders, pagination } = useSelector((state) => state.orders);
 	const { generalIsLoading, generalErrorMessage } = useSelector((state) => state.errors);
 	const isEmptyOrder = !dashboardOrders || dashboardOrders?.length === 0;
-	useDashboardOrderFilter();
+	const { user } = useSelector((state) => state.auth);
+	const isAdmin = user && user.id && user.roles.includes("ROLE_ADMIN");
+	useDashboardOrderFilter(isAdmin);
 
 	return (
 		<div className="pb-6 pt-20">
@@ -28,7 +30,7 @@ function Orders() {
 				</div>
 			) : (
 				<div>
-					<OrderTable ordersInfo={dashboardOrders} pagination={pagination} />
+					<OrderTable isAdmin={isAdmin} ordersInfo={dashboardOrders} pagination={pagination} />
 				</div>
 			)}
 		</div>

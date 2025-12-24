@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { fetchDashboardProducts } from "../store/actions";
 
-function useDashboardProductFilter() {
+function useDashboardProductFilter(isAdmin = false) {
 	const [searchParams] = useSearchParams();
 	const dispatch = useDispatch();
 
@@ -27,7 +27,7 @@ function useDashboardProductFilter() {
 		queryParams.set("pageSize", pageSize);
 
 		const queryString = queryParams.toString();
-		dispatch(fetchDashboardProducts(queryString));
+		dispatch(fetchDashboardProducts(queryString, isAdmin));
 	}, [dispatch, searchParams]);
 }
 

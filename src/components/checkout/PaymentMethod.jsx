@@ -19,7 +19,7 @@ function PaymentMethod() {
 					productName: cartItem.productName,
 					quantity: cartItem.quantity,
 					discount: cartItem.discount,
-					specialPrice: cartItem.specialPrice,
+					productPrice: cartItem.specialPrice,
 				};
 			});
 			dispatch(createUserCart(sendCartItems));

@@ -17,6 +17,7 @@ function ProductForm({
 	selectedId,
 	selectedProduct,
 	isUpdateForm = false,
+	isAdmin,
 	loader,
 	setLoader,
 }) {
@@ -75,11 +76,21 @@ function ProductForm({
 		if (!isUpdateForm) {
 			const newProduct = { ...data };
 			dispatch(
-				addNewDashboardProduct(selectedCategory?.id, newProduct, reset, setOpen, setLoader, toast)
+				addNewDashboardProduct(
+					selectedCategory?.id,
+					newProduct,
+					isAdmin,
+					reset,
+					setOpen,
+					setLoader,
+					toast
+				)
 			);
 		} else {
 			const updatedProduct = { ...data, productId: selectedId };
-			dispatch(updateDashboardProduct(selectedId, updatedProduct, reset, setOpen, setLoader, toast));
+			dispatch(
+				updateDashboardProduct(selectedId, updatedProduct, isAdmin, reset, setOpen, setLoader, toast)
+			);
 		}
 	};
 

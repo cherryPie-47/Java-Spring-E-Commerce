@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Modal from "../../shared/Modal";
 import UpdateOrderForm from "./UpdateOrderForm";
 
-function OrderTable({ ordersInfo, pagination }) {
+function OrderTable({ isAdmin, ordersInfo, pagination }) {
 	const [currentPage, setCurrentPage] = useState(pagination?.pageNumber + 1 || 1);
 	const [openOrderUpdateModal, setOpenOrderUpdateModal] = useState(false);
 	const [selectedOrder, setSelectedOrder] = useState(null);
@@ -76,6 +76,7 @@ function OrderTable({ ordersInfo, pagination }) {
 					setOpen={setOpenOrderUpdateModal}
 					selectedId={selectedOrder?.id}
 					selectedOrder={selectedOrder}
+					isAdmin={isAdmin}
 					loader={loader}
 					setLoader={setLoader}
 				/>

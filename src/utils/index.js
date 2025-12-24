@@ -54,4 +54,18 @@ const adminNagivation = [
 	},
 ];
 
-export { bannersList, adminNagivation };
+const sellerNagivation = [
+	{
+		name: "Orders",
+		href: "/admin/orders",
+		icon: FaShoppingCart,
+		isSelected: true,
+	},
+	{
+		name: "Products",
+		href: "/admin/products",
+		icon: FaBoxOpen,
+	},
+];
+
+export { bannersList, adminNagivation, sellerNagivation };

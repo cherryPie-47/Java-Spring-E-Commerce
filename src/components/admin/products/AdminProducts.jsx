@@ -10,8 +10,9 @@ import useDashboardProductFilter from "../../../hooks/useDashboardProductFilter"
 function AdminProducts() {
 	const { dashboardProducts, dashboardPagination } = useSelector((state) => state.products);
 	const { productsIsLoading, productsErrorMessage } = useSelector((state) => state.errors);
-	// const isEmptyProduct = !dashboardProducts || dashboardProducts.length === 0;
-	useDashboardProductFilter();
+	const { user } = useSelector((state) => state.auth);
+	const isAdmin = user && user.id && user.roles.includes("ROLE_ADMIN");
+	useDashboardProductFilter(isAdmin);
 
 	return (
 		<div>
@@ -21,11 +22,15 @@ function AdminProducts() {
 				</div>
 			) : productsErrorMessage ? (
 				<div>
-					<ErrorPage />
+					<ErrorPage message={productsErrorMessage} />
 				</div>
 			) : (
 				<div>
-					<ProductTable productsInfo={dashboardProducts} pagination={dashboardPagination} />
+					<ProductTable
+						isAdmin={isAdmin}
+						productsInfo={dashboardProducts}
+						pagination={dashboardPagination}
+					/>
 				</div>
 			)}
 		</div>

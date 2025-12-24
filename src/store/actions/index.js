@@ -24,7 +24,7 @@ const fetchProducts = (queryString) => async (dispatch) => {
 	} catch (error) {
 		dispatch({
 			type: "PRODUCTS_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to fetch the products",
+			payload: error?.response?.data || "Fail to fetch the products",
 		});
 		console.log(error);
 	}
@@ -54,7 +54,7 @@ const fetchCategories = (queryString) => async (dispatch) => {
 	} catch (error) {
 		dispatch({
 			type: "CATEGORIES_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to fetch the categories",
+			payload: error?.response?.data || "Fail to fetch the categories",
 		});
 	}
 };
@@ -154,9 +154,9 @@ const authenticateSigninUser =
 			console.log(error);
 			dispatch({
 				type: "GENERAL_IS_ERROR",
-				payload: error?.response?.data?.message || "Internal Server Error",
+				payload: error?.response?.data || "Internal Server Error",
 			});
-			toast.error(error?.response?.data?.message || "Internal Server Error");
+			toast.error(error?.response?.data || "Internal Server Error");
 		} finally {
 			setLoader(false);
 		}
@@ -175,15 +175,15 @@ const registerUser = (sendData, reset, navigate, setLoader, toast) => async (dis
 			type: "GENERAL_IS_SUCCESS",
 		});
 		reset();
-		toast.success(data?.message || "User Registered Successfully");
+		toast.success(data || "User Registered Successfully");
 		navigate("/login");
 	} catch (error) {
 		console.log(error);
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Internal Server Error",
+			payload: error?.response?.data || "Internal Server Error",
 		});
-		toast.error(error?.response?.data?.message || "Internal Server Error");
+		toast.error(error?.response?.data || "Internal Server Error");
 	} finally {
 		setLoader(false);
 	}
@@ -217,18 +217,18 @@ const addOrUpdateAddress =
 			// });
 
 			setOpenAddressModal(false); // Close the pop-up if success
-			dispatch(fetchUserAddresses()); // Update Redux store after addition/update
 			dispatch({
 				type: "GENERAL_IS_SUCCESS",
 			});
+			await dispatch(fetchUserAddresses()); // Update Redux store after addition/update
 			toast.success("Address saved successfully");
 		} catch (error) {
 			console.log(error);
 			dispatch({
 				type: "GENERAL_IS_ERROR",
-				payload: error?.response?.data?.message || "Fail to add/update address to user",
+				payload: error?.response?.data || "Fail to add/update address to user",
 			});
-			toast.error(error?.response?.data?.message || "Fail to add/update address to user");
+			toast.error(error?.response?.data || "Fail to add/update address to user");
 		} finally {
 			setLoader(false);
 		}
@@ -254,7 +254,7 @@ const fetchUserAddresses = () => async (dispatch, getState) => {
 		console.log(error);
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to fetch the addresses",
+			payload: error?.response?.data || "Fail to fetch the addresses",
 		});
 	}
 };
@@ -283,16 +283,16 @@ const deleteUserAddress = (sendData, toast) => async (dispatch, getState) => {
 			payload: data,
 		});
 		localStorage.setItem("addresses", JSON.stringify(getState().auth.addresses));
-		dispatch(fetchUserAddresses()); // Update Redux store after deletion
 		dispatch({
 			type: "GENERAL_IS_SUCCESS",
 		});
+		await dispatch(fetchUserAddresses()); // Update Redux store after deletion
 		toast.success("Address deleted successfully");
 	} catch (error) {
 		console.log(error);
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to delete the addresses",
+			payload: error?.response?.data || "Fail to delete the addresses",
 		});
 		toast.error("Fail to delete the addresses");
 	}
@@ -319,7 +319,7 @@ const createUserCart = (sendCartItems) => async (dispatch) => {
 		console.log(error);
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to update cart items",
+			payload: error?.response?.data || "Fail to update cart items",
 		});
 	}
 };
@@ -344,7 +344,7 @@ const getUserCart = () => async (dispatch, getState) => {
 		console.log(error);
 		dispatch({
 			type: "USER_CART_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to fetch user cart",
+			payload: error?.response?.data || "Fail to fetch user cart",
 		});
 	}
 };
@@ -376,7 +376,7 @@ const stripeCreatePaymentSecret = (sendData) => async (dispatch, getState) => {
 		console.log(error);
 		dispatch({
 			type: "PAYMENT_IS_ERROR",
-			payload: error?.response?.data?.message || "Fail to create Stripe client secret",
+			payload: error?.response?.data || "Fail to create Stripe client secret",
 		});
 	}
 };
@@ -405,13 +405,13 @@ const stripePaymentConfirmation = (sendData, toast) => async (dispatch) => {
 		} else {
 			dispatch({
 				type: "PAYMENT_IS_ERROR",
-				payload: error?.response?.data?.message || "Payment failed, please try again",
+				payload: error?.response?.data || "Payment failed, please try again",
 			});
 		}
 	} catch (error) {
 		dispatch({
 			type: "PAYMENT_IS_ERROR",
-			payload: error?.response?.data?.message || "Payment failed, please try again",
+			payload: error?.response?.data || "Payment failed, please try again",
 		});
 		console.log(error);
 		toast.error("Payment failed, please try again");
@@ -437,18 +437,22 @@ const fetchDashboardAnalytics = () => async (dispatch) => {
 		console.log(error);
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to fetch analytics data",
+			payload: error?.response?.data || "Failed to fetch analytics data",
 		});
 	}
 };
 
-const fetchDashboardOrders = (queryString) => async (dispatch) => {
+const fetchDashboardOrders = (queryString, isAdmin) => async (dispatch) => {
 	try {
 		dispatch({
 			type: "GENERAL_IS_LOADING",
 		});
-
-		const response = await api.get(`/admin/orders?${queryString}`);
+		let response;
+		if (isAdmin) {
+			response = await api.get(`/admin/orders?${queryString}`);
+		} else {
+			response = await api.get(`/seller/orders?${queryString}`);
+		}
 		const { data } = response;
 		dispatch({
 			type: "FETCH_DASHBOARD_ORDERS",
@@ -466,22 +470,28 @@ const fetchDashboardOrders = (queryString) => async (dispatch) => {
 	} catch (error) {
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to fetch dashboard orders",
+			payload: error?.response?.data || "Failed to fetch dashboard orders",
 		});
 		console.log(error);
 	}
 };
 const updateDashboardOrderStatus =
-	(orderId, newOrderStatus, setOpen, setLoader, toast) => async (dispatch) => {
+	(orderId, newOrderStatus, isAdmin, setOpen, setLoader, toast) => async (dispatch) => {
 		try {
 			setLoader(true);
 			dispatch({
 				type: "GENERAL_IS_LOADING",
 			});
-
-			const response = await api.put(`/admin/orders/${orderId}/status`, {
-				orderStatus: newOrderStatus,
-			});
+			let response;
+			if (isAdmin) {
+				response = await api.put(`/admin/orders/${orderId}/status`, {
+					orderStatus: newOrderStatus,
+				});
+			} else {
+				response = await api.put(`/seller/orders/${orderId}/status`, {
+					orderStatus: newOrderStatus,
+				});
+			}
 			const { data } = response;
 			dispatch({
 				type: "UPDATE_ORDER_STATUS",
@@ -496,7 +506,7 @@ const updateDashboardOrderStatus =
 		} catch (error) {
 			dispatch({
 				type: "GENERAL_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to update order status",
+				payload: error?.response?.data || "Failed to update order status",
 			});
 			console.log(error);
 			setOpen(false);
@@ -506,13 +516,17 @@ const updateDashboardOrderStatus =
 		}
 	};
 
-const fetchDashboardProducts = (queryString) => async (dispatch) => {
+const fetchDashboardProducts = (queryString, isAdmin) => async (dispatch) => {
 	try {
 		dispatch({
 			type: "PRODUCTS_IS_FETCHING",
 		});
-
-		const response = await api.get(`/admin/products?${queryString}`);
+		let response;
+		if (isAdmin) {
+			response = await api.get(`/admin/products?${queryString}`);
+		} else {
+			response = await api.get(`/seller/products?${queryString}`);
+		}
 		const { data } = response;
 		dispatch({
 			type: "FETCH_DASHBOARD_PRODUCTS",
@@ -528,23 +542,34 @@ const fetchDashboardProducts = (queryString) => async (dispatch) => {
 			type: "PRODUCTS_IS_SUCCESS",
 		});
 	} catch (error) {
-		dispatch({
-			type: "PRODUCTS_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to fetch the products",
-		});
-		console.log(error);
+		if (error?.response?.data === "There is no product") {
+			dispatch({
+				type: "PRODUCTS_IS_SUCCESS",
+			});
+		} else {
+			dispatch({
+				type: "PRODUCTS_IS_ERROR",
+				payload: error?.response?.data || "Failed to fetch the products",
+			});
+			console.log(error);
+		}
 	}
 };
 
 const addNewDashboardProduct =
-	(categoryId, newProduct, reset, setOpen, setLoader, toast) => async (dispatch) => {
+	(categoryId, newProduct, isAdmin, reset, setOpen, setLoader, toast) => async (dispatch) => {
 		try {
 			setLoader(true);
 			dispatch({
 				type: "PRODUCTS_IS_ADDING",
 			});
 
-			const response = await api.post(`/admin/categories/${categoryId}/product`, newProduct);
+			let response;
+			if (isAdmin) {
+				response = await api.post(`/admin/categories/${categoryId}/product`, newProduct);
+			} else {
+				response = await api.post(`/seller/categories/${categoryId}/product`, newProduct);
+			}
 			const { data } = response;
 			dispatch({
 				type: "ADD_DASHBOARD_PRODUCT",
@@ -557,11 +582,10 @@ const addNewDashboardProduct =
 			reset();
 			toast.success("New product added");
 			setOpen(false);
-			dispatch(fetchDashboardProducts()); // We can call the fetch API again, or get the response data and update Redux store manually
 		} catch (error) {
 			dispatch({
 				type: "PRODUCTS_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to add new product",
+				payload: error?.response?.data || "Failed to add new product",
 			});
 			console.log(error);
 			toast.error("Failed to add new product");
@@ -571,14 +595,18 @@ const addNewDashboardProduct =
 	};
 
 const updateDashboardProduct =
-	(productId, updatedProduct, reset, setOpen, setLoader, toast) => async (dispatch) => {
+	(productId, updatedProduct, isAdmin, reset, setOpen, setLoader, toast) => async (dispatch) => {
 		try {
 			setLoader(true);
 			dispatch({
 				type: "PRODUCTS_IS_LOADING",
 			});
-
-			const response = await api.put(`/admin/products/${productId}`, updatedProduct);
+			let response;
+			if (isAdmin) {
+				response = await api.put(`/admin/products/${productId}`, updatedProduct);
+			} else {
+				response = await api.put(`/seller/products/${productId}`, updatedProduct);
+			}
 			const { data } = response;
 			dispatch({
 				type: "UPDATE_DASHBOARD_PRODUCT",
@@ -594,7 +622,7 @@ const updateDashboardProduct =
 		} catch (error) {
 			dispatch({
 				type: "PRODUCTS_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to update the product",
+				payload: error?.response?.data || "Failed to update the product",
 			});
 			console.log(error);
 			toast.error("Failed to update the product");
@@ -603,46 +631,55 @@ const updateDashboardProduct =
 		}
 	};
 
-const deleteDashboardProduct = (productId, setOpen, setLoader, toast) => async (dispatch) => {
-	try {
-		setLoader(true);
-		dispatch({
-			type: "PRODUCTS_IS_LOADING",
-		});
-
-		// This API does not have response data
-		await api.delete(`/admin/products/${productId}`);
-		dispatch({
-			type: "DELETE_DASHBOARD_PRODUCT",
-		});
-
-		dispatch({
-			type: "PRODUCTS_IS_SUCCESS",
-		});
-		toast.success("Product deleted successfully");
-		setOpen(false);
-		dispatch(fetchDashboardProducts()); // We can call the fetch API again, or get the response data and update Redux store manually
-	} catch (error) {
-		dispatch({
-			type: "PRODUCTS_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to delete the product",
-		});
-		console.log(error);
-		toast.error("Failed to delete the product");
-	} finally {
-		setLoader(false);
-	}
-};
-
-const uploadDashboardProductImage =
-	(productId, selectedImage, setOpen, setLoader, toast) => async (dispatch) => {
+const deleteDashboardProduct =
+	(productId, isAdmin, setOpen, setLoader, toast) => async (dispatch) => {
 		try {
 			setLoader(true);
 			dispatch({
 				type: "PRODUCTS_IS_LOADING",
 			});
+			let response;
+			if (isAdmin) {
+				response = await api.delete(`/admin/products/${productId}`);
+			} else {
+				response = await api.delete(`/seller/products/${productId}`);
+			}
+			const { data } = response;
+			dispatch({
+				type: "DELETE_DASHBOARD_PRODUCT",
+				payload: data,
+			});
 
-			const response = await api.put(`admin/products/${productId}/image`, selectedImage);
+			dispatch({
+				type: "PRODUCTS_IS_SUCCESS",
+			});
+			toast.success("Product deleted successfully");
+			setOpen(false);
+		} catch (error) {
+			dispatch({
+				type: "PRODUCTS_IS_ERROR",
+				payload: error?.response?.data || "Failed to delete the product",
+			});
+			console.log(error);
+			toast.error("Failed to delete the product");
+		} finally {
+			setLoader(false);
+		}
+	};
+
+const uploadDashboardProductImage =
+	(productId, selectedImage, isAdmin, setOpen, setLoader, toast) => async (dispatch) => {
+		try {
+			setLoader(true);
+			dispatch({
+				type: "PRODUCTS_IS_LOADING",
+			});
+			let response;
+			if (isAdmin) {
+				response = await api.put(`/admin/products/${productId}/image`, selectedImage);
+			} else {
+				response = await api.put(`/seller/products/${productId}/image`, selectedImage);
+			}
 			const { data } = response;
 			dispatch({
 				type: "UPLOAD_DASHBOARD_PRODUCT_IMAGE",
@@ -657,7 +694,7 @@ const uploadDashboardProductImage =
 		} catch (error) {
 			dispatch({
 				type: "PRODUCTS_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to upload the product image",
+				payload: error?.response?.data || "Failed to upload the product image",
 			});
 			console.log(error);
 			toast.error("Failed to upload the product image");
@@ -688,11 +725,17 @@ const fetchDashboardCategories = (queryString) => async (dispatch) => {
 			type: "CATEGORIES_IS_SUCCESS",
 		});
 	} catch (error) {
-		dispatch({
-			type: "CATEGORIES_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to fetch the categories",
-		});
-		console.log(error);
+		if (error?.response?.data === "There is no category") {
+			dispatch({
+				type: "CATEGORIES_IS_SUCCESS",
+			});
+		} else {
+			dispatch({
+				type: "CATEGORIES_IS_ERROR",
+				payload: error?.response?.data || "Failed to fetch the categories",
+			});
+			console.log(error);
+		}
 	}
 };
 
@@ -717,14 +760,23 @@ const addNewDashboardCategory =
 			reset();
 			toast.success("New category added");
 			setOpen(false);
-			dispatch(fetchDashboardCategories);
 		} catch (error) {
-			dispatch({
-				type: "CATEGORIES_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to add new category",
-			});
-			console.log(error);
-			toast.error("Failed to add new category");
+			if (
+				error.response.data ===
+				`Category with the name of ${newCategory.categoryName} has already existed`
+			) {
+				dispatch({
+					type: "CATEGORIES_IS_SUCCESS",
+				});
+				toast.error(`Category with the name of ${newCategory.categoryName} has already existed`);
+			} else {
+				dispatch({
+					type: "CATEGORIES_IS_ERROR",
+					payload: error?.response?.data || "Failed to add new category",
+				});
+				console.log(error);
+				toast.error("Failed to add new category");
+			}
 		} finally {
 			setLoader(false);
 		}
@@ -754,7 +806,7 @@ const updateDashboardCategory =
 		} catch (error) {
 			dispatch({
 				type: "CATEGORIES_IS_ERROR",
-				payload: error?.response?.data?.message || "Failed to update the Category",
+				payload: error?.response?.data || "Failed to update the Category",
 			});
 			console.log(error);
 			toast.error("Failed to update the Category");
@@ -771,9 +823,12 @@ const deleteDashboardCategory = (categoryId, setOpen, setLoader, toast) => async
 		});
 
 		// This API does not have response data
-		await api.delete(`/admin/categories/${categoryId}`);
+		const response = await api.delete(`/admin/categories/${categoryId}`);
+		const { data } = response;
 		dispatch({
+			// Somehow fe-fetch didn't work, so we update Redux state manually
 			type: "DELETE_DASHBOARD_CATEGORY",
+			payload: data,
 		});
 
 		dispatch({
@@ -781,11 +836,10 @@ const deleteDashboardCategory = (categoryId, setOpen, setLoader, toast) => async
 		});
 		toast.success("Category deleted successfully");
 		setOpen(false);
-		dispatch(fetchDashboardCategories); // We can call the fetch API again, or get the response data and update Redux store manually
 	} catch (error) {
 		dispatch({
 			type: "CATEGORIES_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to delete the category",
+			payload: error?.response?.data || "Failed to delete the category",
 		});
 		console.log(error);
 		toast.error("Failed to delete the category");
@@ -816,11 +870,17 @@ const fetchDashboardSellers = () => async (dispatch) => {
 			type: "GENERAL_IS_SUCCESS",
 		});
 	} catch (error) {
-		dispatch({
-			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to fetch the sellers",
-		});
-		console.log(error);
+		if (error?.response?.data === "There is no seller") {
+			dispatch({
+				type: "GENERAL_IS_SUCCESS",
+			});
+		} else {
+			dispatch({
+				type: "GENERAL_IS_ERROR",
+				payload: error?.response?.data || "Failed to fetch the sellers",
+			});
+			console.log(error);
+		}
 	}
 };
 
@@ -843,11 +903,11 @@ const addNewDashboardSeller = (newSeller, reset, setOpen, setLoader, toast) => a
 		reset();
 		toast.success("Seller registered successfully");
 		setOpen(false);
-		dispatch(fetchDashboardSellers());
+		await dispatch(fetchDashboardSellers());
 	} catch (error) {
 		dispatch({
 			type: "GENERAL_IS_ERROR",
-			payload: error?.response?.data?.message || "Failed to register the sellers",
+			payload: error?.response?.data || "Failed to register the sellers",
 		});
 		console.log(error);
 	} finally {
