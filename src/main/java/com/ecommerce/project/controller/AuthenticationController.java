@@ -1,5 +1,7 @@
 package com.ecommerce.project.controller;
 
+import com.ecommerce.project.config.AppConstant;
+import com.ecommerce.project.payload.UserResponse;
 import com.ecommerce.project.security.request.SignupRequest;
 import com.ecommerce.project.security.request.UserInfoRequest;
 import com.ecommerce.project.security.response.UserInfoResponse;
@@ -7,7 +9,6 @@ import com.ecommerce.project.service.AuthenticationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -58,5 +59,15 @@ public class AuthenticationController {
         HttpHeaders responseHeader = new HttpHeaders();
         responseHeader.set(HttpHeaders.SET_COOKIE, authenticationService.signoutUser().toString());
         return new ResponseEntity<>("Sign out successfully", responseHeader, HttpStatus.OK);
+    }
+
+    @Tag(name = "Authentication APIs", description = "APIs to manage authentication process")
+    @Operation(summary = "Get all sellers", description = "Fetch information about all sellers")
+    @GetMapping("/sellers")
+    public ResponseEntity<UserResponse> getAllSellers(@RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
+                                                      @RequestParam(name = "pageSize", defaultValue = AppConstant.PAGE_SIZE, required = false) Integer pageSize,
+                                                      @RequestParam(name = "sortBy", defaultValue = AppConstant.SORT_USERS_BY, required = false) String sortBy,
+                                                      @RequestParam(name = "sortOrder", defaultValue = AppConstant.SORT_DIR, required = false) String sortOrder) {
+        return new ResponseEntity<>(authenticationService.getAllSellers(pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
     }
 }

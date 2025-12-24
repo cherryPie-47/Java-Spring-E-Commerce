@@ -107,6 +107,10 @@ public class Order {
         }
     }
 
+    public void removeOrderItem(OrderItem orderItem) {
+        this.orderItems.remove(orderItem);
+    }
+
     public Address getAddress() {
         return address;
     }

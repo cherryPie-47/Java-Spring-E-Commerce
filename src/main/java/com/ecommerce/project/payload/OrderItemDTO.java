@@ -7,21 +7,21 @@ import java.util.List;
 
 public class OrderItemDTO {
     private Long orderItemId;
-
-    private ProductDTO productDTO;
-
+    private Long productId;
+    private String productName;
+    private String description;
     private int quantity;
-
     private double discount;
-
     private double orderedPrice;
 
     public OrderItemDTO() {
     }
 
-    public OrderItemDTO(Long orderItemId, ProductDTO productDTO, int quantity, double discount, double orderedPrice) {
+    public OrderItemDTO(Long orderItemId, Long productId, String productName, String description, int quantity, double discount, double orderedPrice) {
         this.orderItemId = orderItemId;
-        this.productDTO = productDTO;
+        this.productId = productId;
+        this.productName = productName;
+        this.description = description;
         this.quantity = quantity;
         this.discount = discount;
         this.orderedPrice = orderedPrice;
@@ -35,12 +35,28 @@ public class OrderItemDTO {
         this.orderItemId = orderItemId;
     }
 
-    public ProductDTO getProductDTO() {
-        return productDTO;
+    public Long getProductId() {
+        return productId;
     }
 
-    public void setProductDTO(ProductDTO productDTO) {
-        this.productDTO = productDTO;
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public int getQuantity() {
@@ -67,14 +83,16 @@ public class OrderItemDTO {
         this.orderedPrice = orderedPrice;
     }
 
-    public static OrderItemDTO fromEntity(OrderItem orderItem, ProductDTO productDTO) {
+    public static OrderItemDTO fromEntity(OrderItem orderItem) {
         OrderItemDTO orderItemDTO = new OrderItemDTO();
 
         orderItemDTO.setOrderItemId(orderItem.getOrderItemId());
+        orderItemDTO.setProductId(orderItem.getProductId());
+        orderItemDTO.setProductName(orderItem.getProductName());
+        orderItemDTO.setDescription(orderItem.getDescription());
         orderItemDTO.setQuantity(orderItem.getQuantity());
         orderItemDTO.setDiscount(orderItem.getDiscount());
         orderItemDTO.setOrderedPrice(orderItem.getOrderedPrice());
-        orderItemDTO.setProductDTO(productDTO);
 
         return orderItemDTO;
     }

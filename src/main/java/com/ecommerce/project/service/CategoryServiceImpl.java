@@ -3,9 +3,11 @@ package com.ecommerce.project.service;
 import com.ecommerce.project.exceptions.APIException;
 import com.ecommerce.project.exceptions.ResourceNotFoundException;
 import com.ecommerce.project.model.Category;
+import com.ecommerce.project.model.Product;
 import com.ecommerce.project.payload.CategoryDTO;
 import com.ecommerce.project.payload.CategoryResponse;
 import com.ecommerce.project.repositories.CategoryRepository;
+import com.ecommerce.project.repositories.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,9 +21,13 @@ import java.util.*;
 public class CategoryServiceImpl implements CategoryService{
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
+    private final ProductService productService;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository) {
+    public CategoryServiceImpl(CategoryRepository categoryRepository, ProductRepository productRepository, ProductService productService) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
+        this.productService = productService;
     }
 
     @Override
@@ -55,7 +61,7 @@ public class CategoryServiceImpl implements CategoryService{
 
         Category categoryFromDb = categoryRepository.findByCategoryName(category.getCategoryName());
         if (categoryFromDb != null) {
-            throw new APIException(String.format("Category with the name of %s already exists", categoryDTO.getCategoryName()));
+            throw new APIException(String.format("Category with the name of %s has already existed", categoryDTO.getCategoryName()));
         }
 
         Category savedCategory = categoryRepository.save(category);
@@ -135,13 +141,28 @@ public class CategoryServiceImpl implements CategoryService{
          */
 
         Optional<Category> categoryOptional = categoryRepository.findById(categoryId);
-        if (categoryOptional.isPresent()) {
-            categoryRepository.deleteById(categoryId);
-            Category deletedCategory = categoryOptional.get();
-            return CategoryDTO.fromEntity(deletedCategory);
+        if (categoryOptional.isEmpty()) {
+            throw new ResourceNotFoundException("Category", "categoryId", categoryId);
         }
-        // throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Category with the ID: %s does not exist", categoryId));
-        throw new ResourceNotFoundException("Category","categoryId", categoryId);
+        Category category = categoryOptional.get();
+        List<Product> products = productRepository.findAllByCategory(category);
+        for (Product product : products) {
+            productService.deleteProductAdmin(product.getProductId());
+            product.removeCategory();
+        }
+
+        category.removeProducts();
+        categoryRepository.deleteById(categoryId);
+
+        return CategoryDTO.fromEntity(category);
+
+//        if (categoryOptional.isPresent()) {
+//            categoryRepository.deleteById(categoryId);
+//            Category deletedCategory = categoryOptional.get();
+//            return CategoryDTO.fromEntity(deletedCategory);
+//        }
+//        // throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Category with the ID: %s does not exist", categoryId));
+//        throw new ResourceNotFoundException("Category","categoryId", categoryId);
     }
 
 }

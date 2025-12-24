@@ -22,7 +22,7 @@ public class AuthUtils {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Optional<User> userOptional = userRepository.findByUsername(authentication.getName());
         if (userOptional.isEmpty()) {
-            throw new UsernameNotFoundException(String.format("User Not Found with username: %s", authentication.getName()));
+            throw new UsernameNotFoundException(String.format("User not found with username: %s", authentication.getName()));
         }
         return userOptional.get().getEmail();
     }
@@ -31,7 +31,7 @@ public class AuthUtils {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Optional<User> userOptional = userRepository.findByUsername(authentication.getName());
         if (userOptional.isEmpty()) {
-            throw new UsernameNotFoundException(String.format("User Not Found with username: %s", authentication.getName()));
+            throw new UsernameNotFoundException(String.format("User not found with username: %s", authentication.getName()));
         }
         return userOptional.get();
     }

@@ -1,9 +1,12 @@
 package com.ecommerce.project.service;
 
+import com.ecommerce.project.exceptions.APIException;
 import com.ecommerce.project.exceptions.ResourceNotFoundException;
 import com.ecommerce.project.model.AppRole;
 import com.ecommerce.project.model.Role;
 import com.ecommerce.project.model.User;
+import com.ecommerce.project.payload.UserDTO;
+import com.ecommerce.project.payload.UserResponse;
 import com.ecommerce.project.repositories.RoleRepository;
 import com.ecommerce.project.repositories.UserRepository;
 import com.ecommerce.project.security.request.SignupRequest;
@@ -13,6 +16,11 @@ import com.ecommerce.project.security.response.UserInfoResponse;
 import com.ecommerce.project.security.jwt.JwtUtils;
 import com.ecommerce.project.services.UserDetailsImpl;
 import jakarta.servlet.http.Cookie;
+import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,7 +33,8 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
-public class AuthenticationServiceImpl implements AuthenticationService{
+@Transactional
+public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
 
@@ -64,7 +73,6 @@ public class AuthenticationServiceImpl implements AuthenticationService{
             Map<String, Object> body = new HashMap<>();
             body.put("message", "Bad Credentials");
             body.put("status", false);
-
         }
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -78,6 +86,7 @@ public class AuthenticationServiceImpl implements AuthenticationService{
         return new UserInfoResponse(userDetails.getId(),
                 jwtToken,
                 jwtCookie,
+                userDetails.getEmail(),
                 userDetails.getUsername(),
                 roles);
     }
@@ -142,8 +151,7 @@ public class AuthenticationServiceImpl implements AuthenticationService{
     public String getUsername(Authentication authentication) {
         if (authentication != null) {
             return authentication.getName();
-        }
-        else {
+        } else {
             return "";
         }
     }
@@ -153,5 +161,37 @@ public class AuthenticationServiceImpl implements AuthenticationService{
         ResponseCookie cleanCookie = jwtUtils.getCleanCookie();
 
         return cleanCookie;
+    }
+
+    @Override
+    public UserResponse getAllSellers(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+        Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        Pageable pageDetails = PageRequest.of(pageNumber, pageSize, sortByAndOrder);
+        Page<User> sellersPage = userRepository.findAllByRoleName(AppRole.ROLE_SELLER, pageDetails);
+
+        List<User> sellers = sellersPage.getContent();
+        if (sellers.isEmpty()) {
+            throw new APIException("There is no seller");
+        }
+        List<UserDTO> userDTOS = sellers.stream().map((seller) -> {
+            UserDTO userDTO = new UserDTO();
+            userDTO.setUserId(seller.getUserId());
+            userDTO.setUsername(seller.getUsername());
+            userDTO.setEmail(seller.getEmail());
+            return userDTO;
+        }).toList();
+
+        UserResponse userResponse = new UserResponse();
+        userResponse.setContent(userDTOS);
+        userResponse.setPageNumber(sellersPage.getNumber());
+        userResponse.setPageSize(sellersPage.getSize());
+        userResponse.setTotalElements(sellersPage.getTotalElements());
+        userResponse.setTotalPages(sellersPage.getTotalPages());
+        userResponse.setLastPage(sellersPage.isLast());
+
+        return userResponse;
     }
 }

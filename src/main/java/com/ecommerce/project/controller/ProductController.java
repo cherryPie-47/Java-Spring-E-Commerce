@@ -1,6 +1,7 @@
 package com.ecommerce.project.controller;
 
 import com.ecommerce.project.config.AppConstant;
+import com.ecommerce.project.model.Product;
 import com.ecommerce.project.payload.ProductDTO;
 import com.ecommerce.project.payload.ProductResponse;
 import com.ecommerce.project.service.ProductService;
@@ -26,22 +27,58 @@ public class ProductController {
 
     // Add new product
     @Tag(name = "Product APIs", description = "APIs for managing products")
-    @Operation(summary = "Add new product", description = "Add a new product to the current authenticated user")
+    @Operation(summary = "Add new product for admin usage", description = "Add a new product to the current authenticated user")
     @PostMapping("/admin/categories/{categoryId}/product")
-    public ResponseEntity<ProductDTO> addNewProduct(@Parameter(description = "ID of the category you wish to add product to") @PathVariable Long categoryId,
+    public ResponseEntity<ProductDTO> addNewProductAdmin(@Parameter(description = "ID of the category you wish to add product to") @PathVariable Long categoryId,
                                                     @Valid @RequestBody ProductDTO productDTO) {
-        return new ResponseEntity<>(productService.addNewProduct(categoryId, productDTO), HttpStatus.CREATED);
+        return new ResponseEntity<>(productService.addNewProductAdmin(categoryId, productDTO), HttpStatus.CREATED);
     }
 
-    // Get all products
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Add new product for seller usage", description = "Add a new product to the current authenticated seller")
+    @PostMapping("/seller/categories/{categoryId}/product")
+    public ResponseEntity<ProductDTO> addNewProductSeller(@Parameter(description = "ID of the category you wish to add product to") @PathVariable Long categoryId,
+                                                    @Valid @RequestBody ProductDTO productDTO) {
+        return new ResponseEntity<>(productService.addNewProductSeller(categoryId, productDTO), HttpStatus.CREATED);
+    }
+
+    // Get all products (based on query parameters)
     @Tag(name = "Product APIs", description = "APIs for managing products")
     @Operation(summary = "Get all products", description = "Get all available products")
     @GetMapping("/public/products")
-    public ResponseEntity<ProductResponse> getAllProducts(@RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
+    public ResponseEntity<ProductResponse> getAllProducts(@RequestParam(name = "category", required = false) String categoryName,
+                                                          @RequestParam(name = "keyword", required = false) String keyword,
+                                                          @RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
                                                           @RequestParam(name = "pageSize", defaultValue = AppConstant.PAGE_SIZE, required = false) Integer pageSize,
                                                           @RequestParam(name = "sortBy", defaultValue = AppConstant.SORT_PRODUCTS_BY, required = false) String sortBy,
                                                           @RequestParam(name = "sortOrder", defaultValue = AppConstant.SORT_DIR, required = false) String sortOrder) {
-        return new ResponseEntity<>(productService.getAllProducts(pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
+        return new ResponseEntity<>(productService.getAllProducts(categoryName, keyword, pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
+    }
+
+    // Get all products for admin usage
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Get all products for admin", description = "Get all available products for admin usage")
+    @GetMapping("/admin/products")
+    public ResponseEntity<ProductResponse> getAllProductsAdmin(@RequestParam(name = "category", required = false) String categoryName,
+                                                               @RequestParam(name = "keyword", required = false) String keyword,
+                                                               @RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
+                                                               @RequestParam(name = "pageSize", defaultValue = AppConstant.PAGE_SIZE, required = false) Integer pageSize,
+                                                               @RequestParam(name = "sortBy", defaultValue = AppConstant.SORT_PRODUCTS_BY, required = false) String sortBy,
+                                                               @RequestParam(name = "sortOrder", defaultValue = AppConstant.SORT_DIR, required = false) String sortOrder) {
+        return new ResponseEntity<>(productService.getAllProductsAdmin(categoryName, keyword, pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
+    }
+
+    // Get all products for seller usage
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Get all products for seller", description = "Get all available products for seller usage")
+    @GetMapping("/seller/products")
+    public ResponseEntity<ProductResponse> getAllProductsSeller(@RequestParam(name = "category", required = false) String categoryName,
+                                                                @RequestParam(name = "keyword", required = false) String keyword,
+                                                                @RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
+                                                                @RequestParam(name = "pageSize", defaultValue = AppConstant.PAGE_SIZE, required = false) Integer pageSize,
+                                                                @RequestParam(name = "sortBy", defaultValue = AppConstant.SORT_PRODUCTS_BY, required = false) String sortBy,
+                                                                @RequestParam(name = "sortOrder", defaultValue = AppConstant.SORT_DIR, required = false) String sortOrder) {
+        return new ResponseEntity<>(productService.getAllProductsSeller(categoryName, keyword, pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
     }
 
     // Get Products by Category
@@ -70,28 +107,52 @@ public class ProductController {
 
     // Update Product
     @Tag(name = "Product APIs", description = "APIs for managing products")
-    @Operation(summary = "Update product", description = "Update product")
+    @Operation(summary = "Update product for admin usage", description = "Update product for admin usage")
     @PutMapping("/admin/products/{productId}")
-    public ResponseEntity<ProductDTO> updateProduct(@Parameter(description = "ID of the product you want to update") @PathVariable Long productId,
+    public ResponseEntity<ProductDTO> updateProductAdmin(@Parameter(description = "ID of the product you want to update") @PathVariable Long productId,
                                                     @Valid @RequestBody ProductDTO productDTO) {
-        return new ResponseEntity<>(productService.updateProduct(productId, productDTO), HttpStatus.OK);
+        return new ResponseEntity<>(productService.updateProductAdmin(productId, productDTO), HttpStatus.OK);
+    }
+
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Update product for seller usage", description = "Update product for seller usage")
+    @PutMapping("/seller/products/{productId}")
+    public ResponseEntity<ProductDTO> updateProductSeller(@Parameter(description = "ID of the product you want to update") @PathVariable Long productId,
+                                                         @Valid @RequestBody ProductDTO productDTO) {
+        return new ResponseEntity<>(productService.updateProductSeller(productId, productDTO), HttpStatus.OK);
     }
 
     // Delete Product
     @Tag(name = "Product APIs", description = "APIs for managing products")
-    @Operation(summary = "Delete product", description = "Delete product")
+    @Operation(summary = "Delete product for admin usage", description = "Delete product for admin usage")
     @DeleteMapping("/admin/products/{productId}")
-    public ResponseEntity<String> deleteProduct(@Parameter(description = "ID of the product you want to delete") @PathVariable Long productId) {
-        productService.deleteProduct(productId);
-        return new ResponseEntity<>("Product deleted successfully", HttpStatus.OK);
+    public ResponseEntity<ProductDTO> deleteProductAdmin(@Parameter(description = "ID of the product you want to delete") @PathVariable Long productId) {
+        ProductDTO deletedProduct = productService.deleteProductAdmin(productId);
+        return new ResponseEntity<>(deletedProduct, HttpStatus.OK);
+    }
+
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Delete product for seller usage", description = "Delete product for seller usage")
+    @DeleteMapping("/seller/products/{productId}")
+    public ResponseEntity<ProductDTO> deleteProductSeller(@Parameter(description = "ID of the product you want to delete") @PathVariable Long productId) {
+        ProductDTO deletedProduct = productService.deleteProductSeller(productId);
+        return new ResponseEntity<>(deletedProduct, HttpStatus.OK);
     }
 
     // Update Product image
     @Tag(name = "Product APIs", description = "APIs for managing products")
-    @Operation(summary = "Update product image", description = "Update product image")
+    @Operation(summary = "Update product image for admin usage", description = "Update product image for admin usage")
     @PutMapping("/admin/products/{productId}/image")
-    public ResponseEntity<ProductDTO> updateProductImage(@Parameter(description = "ID of the product you want to update its image") @PathVariable Long productId,
+    public ResponseEntity<ProductDTO> updateProductImageAdmin(@Parameter(description = "ID of the product you want to update its image") @PathVariable Long productId,
                                                      @RequestParam("image")MultipartFile image) throws IOException {
-        return new ResponseEntity<>(productService.updateProductImage(productId, image), HttpStatus.OK);
+        return new ResponseEntity<>(productService.updateProductImageAdmin(productId, image), HttpStatus.OK);
+    }
+
+    @Tag(name = "Product APIs", description = "APIs for managing products")
+    @Operation(summary = "Update product image for seller usage", description = "Update product image for seller usage")
+    @PutMapping("/seller/products/{productId}/image")
+    public ResponseEntity<ProductDTO> updateProductImageSeller(@Parameter(description = "ID of the product you want to update its image") @PathVariable Long productId,
+                                                              @RequestParam("image")MultipartFile image) throws IOException {
+        return new ResponseEntity<>(productService.updateProductImageSeller(productId, image), HttpStatus.OK);
     }
 }

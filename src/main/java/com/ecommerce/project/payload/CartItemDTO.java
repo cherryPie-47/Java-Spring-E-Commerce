@@ -1,12 +1,14 @@
 package com.ecommerce.project.payload;
 
+import com.ecommerce.project.model.CartItem;
+
 public class CartItemDTO {
 
     private Long cartItemId;
 
-    private CartDTO cartDTO;
+    private Long productId;
 
-    private ProductDTO productDTO;
+    private CartDTO cartDTO;
 
     private Integer quantity;
 
@@ -17,10 +19,10 @@ public class CartItemDTO {
     public CartItemDTO() {
     }
 
-    public CartItemDTO(Long cartItemId, CartDTO cartDTO, ProductDTO productDTO, Integer quantity, double discount, double productPrice) {
+    public CartItemDTO(Long cartItemId, Long productId, CartDTO cartDTO, Integer quantity, double discount, double productPrice) {
         this.cartItemId = cartItemId;
+        this.productId = productId;
         this.cartDTO = cartDTO;
-        this.productDTO = productDTO;
         this.quantity = quantity;
         this.discount = discount;
         this.productPrice = productPrice;
@@ -34,20 +36,20 @@ public class CartItemDTO {
         this.cartItemId = cartItemId;
     }
 
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
     public CartDTO getCartDTO() {
         return cartDTO;
     }
 
     public void setCartDTO(CartDTO cartDTO) {
         this.cartDTO = cartDTO;
-    }
-
-    public ProductDTO getProductDTO() {
-        return productDTO;
-    }
-
-    public void setProductDTO(ProductDTO productDTO) {
-        this.productDTO = productDTO;
     }
 
     public Integer getQuantity() {
@@ -72,5 +74,15 @@ public class CartItemDTO {
 
     public void setProductPrice(double productPrice) {
         this.productPrice = productPrice;
+    }
+
+    public static CartItem toEntity(CartItemDTO cartItemDTO) {
+        CartItem cartItem = new CartItem();
+
+        cartItem.setCartItemId(cartItemDTO.getCartItemId());
+        cartItem.setQuantity(cartItemDTO.getQuantity());
+        cartItem.setDiscount(cartItemDTO.getDiscount());
+        cartItem.setProductPrice(cartItemDTO.getProductPrice());
+        return cartItem;
     }
 }

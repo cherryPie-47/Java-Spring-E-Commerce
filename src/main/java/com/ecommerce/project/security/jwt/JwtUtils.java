@@ -59,6 +59,7 @@ public class JwtUtils {
                 .path("/api")
                 .maxAge(jwtExpirationMs)
                 .httpOnly(false)
+                .secure(false) // set to false in development, because localhost is not a secured network
                 .build();
         return cookie;
     }

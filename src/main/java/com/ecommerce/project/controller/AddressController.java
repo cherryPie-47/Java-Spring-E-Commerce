@@ -22,7 +22,7 @@ public class AddressController {
 
     @Tag(name = "Address APIs", description = "APIs to manage addresses")
     @Operation(summary = "Create address", description = "Create and add address to the current authenticated user")
-    @PostMapping("/address")
+    @PostMapping("/users/address")
     public ResponseEntity<AddressDTO> createAddress(@Valid @RequestBody AddressDTO addressDTO) {
         return new ResponseEntity<>(addressService.createAddress(addressDTO), HttpStatus.CREATED);
     }

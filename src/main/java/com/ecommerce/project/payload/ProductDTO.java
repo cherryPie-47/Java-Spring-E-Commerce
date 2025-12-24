@@ -1,6 +1,7 @@
 package com.ecommerce.project.payload;
 
 import com.ecommerce.project.model.Product;
+import com.ecommerce.project.model.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

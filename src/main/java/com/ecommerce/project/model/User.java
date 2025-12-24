@@ -130,7 +130,7 @@ public class User {
     }
 
     public void setProduct(Product product) {
-        if (product == null) {
+        if (product == null || this.products.contains(product)) {
             return;
         }
         this.products.add(product);

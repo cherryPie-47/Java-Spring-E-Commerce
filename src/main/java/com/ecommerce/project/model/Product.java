@@ -38,8 +38,8 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}, fetch = FetchType.EAGER)
     private List<CartItem> cartItems = new ArrayList<>();
 
-    @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    private List<OrderItem> orderItems = new ArrayList<>();
+//    @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+//    private List<OrderItem> orderItems = new ArrayList<>();
 
     public Product(){
     }
@@ -124,7 +124,7 @@ public class Product {
         this.specialPrice = specialPrice;
     }
 
-    public void setCategory(Category category){
+    public void setCategory(Category category) {
         if (category == null) {
             return;
         }
@@ -132,6 +132,10 @@ public class Product {
         if (!category.getProducts().contains(this)) {
             category.setProduct(this);
         }
+    }
+
+    public void removeCategory() {
+        this.category = null;
     }
 
     public User getUser() {
@@ -148,24 +152,6 @@ public class Product {
         }
     }
 
-    public List<CartItem> getProducts() {
-        return cartItems;
-    }
-
-    public void setProducts(List<CartItem> products) {
-        this.cartItems = products;
-    }
-
-    public void setProduct(CartItem cartItem) {
-        if (cartItem == null) {
-            return;
-        }
-        this.cartItems.add(cartItem);
-        if (!this.equals(cartItem.getProduct())) {
-            cartItem.setProduct(this);
-        }
-    }
-
     public List<CartItem> getCartItems() {
         return cartItems;
     }
@@ -178,8 +164,10 @@ public class Product {
         if (cartItem == null) {
             return;
         }
-        this.cartItems.add(cartItem);
-        if (this.equals(cartItem.getProduct())) {
+        if (!this.cartItems.contains(cartItem)) {
+            this.cartItems.add(cartItem);
+        }
+        if (cartItem.getProduct() != this) {
             cartItem.setProduct(this);
         }
     }

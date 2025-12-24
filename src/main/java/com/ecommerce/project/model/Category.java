@@ -63,4 +63,8 @@ public class Category {
             product.setCategory(this);
         }
     }
+
+    public void removeProducts() {
+        this.products = null;
+    }
 }

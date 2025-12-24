@@ -38,6 +38,17 @@ public class CategoryController {
         return new ResponseEntity<>(categoryService.getAllCategories(pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK );
     }
 
+
+    @Tag(name = "Category APIs", description = "APIs for managing categories")
+    @Operation(summary = "Get all  for admin", description = "Get all available categories for admin usage")
+    @GetMapping("/admin/categories")
+    public ResponseEntity<CategoryResponse> getAllCategoriesAdmin(@RequestParam(name = "pageNumber", defaultValue = AppConstant.PAGE_NUMBER, required = false) Integer pageNumber,
+                                                                  @RequestParam(name = "pageSize", defaultValue = AppConstant.PAGE_SIZE, required = false) Integer pageSize,
+                                                                  @RequestParam(name = "sortBy", defaultValue = AppConstant.SORT_CATEGORIES_BY, required = false) String sortBy,
+                                                                  @RequestParam(name = "sortOrder", defaultValue = AppConstant.SORT_DIR, required = false) String sortOrder) {
+        return new ResponseEntity<>(categoryService.getAllCategories(pageNumber, pageSize, sortBy, sortOrder), HttpStatus.OK);
+    }
+
     // @RequestBody [ClassName ObjectName] will parse data from request body and create a specified object, using setter and getter methods
     @Tag(name = "Category APIs", description = "APIs for managing categories")
     @Operation(summary = "Create category", description = "API to create new category")

@@ -8,31 +8,33 @@ public class OrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long orderItemId;
-
+    private Long productId;
+    private String productName;
+    private String description;
     private int quantity;
-
     private double discount;
-
     private double orderedPrice;
 
     @ManyToOne
     @JoinColumn(name = "order_id")
     private Order order;
 
-    @ManyToOne
-    @JoinColumn(name = "product_id")
-    private Product product;
+//    @ManyToOne
+//    @JoinColumn(name = "product_id")
+//    private Product product;
 
     public OrderItem() {
     }
 
-    public OrderItem(Long orderItemId, int quantity, double discount, double orderedPrice, Order order, Product product) {
+    public OrderItem(Long orderItemId, Long productId, String productName, String description, int quantity, double discount, double orderedPrice, Order order) {
         this.orderItemId = orderItemId;
+        this.productId = productId;
+        this.productName = productName;
+        this.description = description;
         this.quantity = quantity;
         this.discount = discount;
         this.orderedPrice = orderedPrice;
         this.order = order;
-        this.product = product;
     }
 
     public Long getOrderItemId() {
@@ -41,6 +43,30 @@ public class OrderItem {
 
     public void setOrderItemId(Long orderItemId) {
         this.orderItemId = orderItemId;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public int getQuantity() {
@@ -79,13 +105,5 @@ public class OrderItem {
         if (!order.getOrderItems().contains(this)) {
             order.setOrderItem(this);
         }
-    }
-
-    public Product getProduct() {
-        return product;
-    }
-
-    public void setProduct(Product product) {
-        this.product = product;
     }
 }

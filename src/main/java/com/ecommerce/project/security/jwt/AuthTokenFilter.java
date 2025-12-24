@@ -61,8 +61,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-
-
     public String parseJwtToken(HttpServletRequest request) {
         // We extract Jwt from both cookie and header (header for Swagger authentication)
         String cookieJwtToken = jwtUtils.getJwtFromCookie(request);

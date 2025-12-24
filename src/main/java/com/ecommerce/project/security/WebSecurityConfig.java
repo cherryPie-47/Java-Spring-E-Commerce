@@ -23,6 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import javax.sql.DataSource;
 import java.util.Optional;
@@ -40,10 +41,13 @@ public class WebSecurityConfig {
     // Exception handler can be injected normally, only filter need to be registered as a bean
     private final AuthEntryPoint unauthorizedExceptionHandler;
 
-    public WebSecurityConfig(DataSource dataSource, AuthEntryPoint unauthorizedExceptionHandler, UserDetailsServiceImpl userDetailsService) {
+    private final CorsConfigurationSource corsConfigurationSource;
+
+    public WebSecurityConfig(DataSource dataSource, AuthEntryPoint unauthorizedExceptionHandler, UserDetailsServiceImpl userDetailsService, CorsConfigurationSource corsConfigurationSource) {
         this.dataSource = dataSource;
         this.unauthorizedExceptionHandler = unauthorizedExceptionHandler;
         this.userDetailsService = userDetailsService;
+        this.corsConfigurationSource = corsConfigurationSource;
     }
 
     @Bean
@@ -54,8 +58,9 @@ public class WebSecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 .requestMatchers("/swagger-ui/**").permitAll()
-//                .requestMatchers("/api/public/**").permitAll()
-//                .requestMatchers("/api/admin/**").permitAll()
+                .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/seller/**").hasAnyRole("ADMIN", "SELLER")
                 .requestMatchers("/api/test/**").permitAll()
                 .requestMatchers("/images/**").permitAll()
                 .anyRequest().authenticated());
@@ -63,6 +68,7 @@ public class WebSecurityConfig {
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.csrf(csrf -> csrf.disable());
         http.headers(headers -> headers.frameOptions(frameOptionsConfig -> frameOptionsConfig.sameOrigin()));
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource));
 
         http.exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedExceptionHandler));
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);

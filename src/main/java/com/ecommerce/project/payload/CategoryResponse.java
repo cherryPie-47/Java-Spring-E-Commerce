@@ -37,7 +37,7 @@ public class CategoryResponse {
     public void setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
     }
-    public void setTotalElement(Long totalElements) {
+    public void setTotalElements(Long totalElements) {
         this.totalElements = totalElements;
     }
     public void setTotalPages (Integer totalPages) {
@@ -52,7 +52,7 @@ public class CategoryResponse {
     public Integer getPageSize() {
         return pageSize;
     }
-    public Long getTotalElement() {
+    public Long getTotalElements() {
         return totalElements;
     }
     public Integer getTotalPages() {

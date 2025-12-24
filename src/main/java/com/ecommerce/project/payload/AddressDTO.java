@@ -9,11 +9,11 @@ public class AddressDTO {
     private Long addressId;
 
     @NotBlank
-    @Size(min = 5, message = "Street name must be at least 5 characters")
+    @Size(min = 4, message = "Street name must be at least 4 characters")
     private String street;
 
     @NotBlank
-    @Size(min = 5, message = "Building name must be at least 5 characters")
+    @Size(min = 4, message = "Building name must be at least 4 characters")
     private String building;
 
     @NotBlank
@@ -25,7 +25,7 @@ public class AddressDTO {
     private String country;
 
     @NotBlank
-    @Size(min = 6, message = "Zipcode must be at least 6 characters")
+    @Size(min = 4, message = "Zipcode must be at least 4 characters")
     private String zipcode;
 
     public AddressDTO() {

@@ -18,9 +18,7 @@ public class CartItem {
     private Product product;
 
     private Integer quantity;
-
     private double discount;
-
     private double productPrice;
 
     public CartItem() {
@@ -48,13 +46,8 @@ public class CartItem {
     }
 
     public void setCart(Cart cart) {
-        if (cart == null) {
-            return;
-        }
+        // Removing helper method on the owning side to prevent in-memory duplication
         this.cart = cart;
-        if (!cart.getCartItems().contains(this)) {
-            cart.setCartItem(this);
-        }
     }
 
     public Product getProduct() {
@@ -62,13 +55,8 @@ public class CartItem {
     }
 
     public void setProduct(Product product) {
-        if (product == null) {
-            return;
-        }
+        // Removing helper method on the owning side to prevent in-memory duplication
         this.product = product;
-        if (!product.getProducts().contains(this)) {
-            product.setProduct(this);
-        }
     }
 
     public Integer getQuantity() {

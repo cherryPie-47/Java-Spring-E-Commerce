@@ -7,11 +7,9 @@ import com.ecommerce.project.model.User;
 import com.ecommerce.project.payload.AddressDTO;
 import com.ecommerce.project.payload.AddressResponse;
 import com.ecommerce.project.repositories.AddressRepository;
-import com.ecommerce.project.repositories.UserRepository;
 import com.ecommerce.project.utils.AuthUtils;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
@@ -94,9 +92,6 @@ public class AddressServiceImpl implements AddressService {
         addressFromDb.setZipcode(addressDTO.getZipcode());
         Address updatedAddress = addressRepository.save(addressFromDb);
 
-
-
-
         boolean isRemoved = user.getAddresses().removeIf(address -> address.getAddressId().equals(addressId));
         if (isRemoved) {
             user.setAddress(updatedAddress);
@@ -132,7 +127,7 @@ public class AddressServiceImpl implements AddressService {
 
         Optional<Address> addressOptional = addressRepository.findById(addressId);
         if (addressOptional.isEmpty()) {
-            throw new ResourceNotFoundException();
+            throw new ResourceNotFoundException("Address", "addressId", addressId );
         }
         Address address = addressOptional.get();
         User user = address.getUser();

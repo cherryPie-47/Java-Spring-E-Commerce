@@ -7,33 +7,33 @@ import java.util.List;
 public class UserInfoResponse {
 
     private Long id;
-
     private String jwtToken;
-
     private ResponseCookie jwtCookie;
-
+    private String email;
     private String username;
-
     private List<String> roles;
 
-    public UserInfoResponse(Long id, String jwtToken, String username, List<String> roles) {
+    public UserInfoResponse(Long id, String jwtToken, String email, String username, List<String> roles) {
         this.id = id;
         this.jwtToken = jwtToken;
+        this.email = email;
         this.username = username;
         this.roles = roles;
     }
 
-    public UserInfoResponse(Long id, ResponseCookie jwtCookie, String username, List<String> roles) {
+    public UserInfoResponse(Long id, ResponseCookie jwtCookie, String email, String username, List<String> roles) {
         this.id = id;
         this.jwtCookie = jwtCookie;
+        this.email = email;
         this.username = username;
         this.roles = roles;
     }
 
-    public UserInfoResponse(Long id, String jwtToken, ResponseCookie jwtCookie, String username, List<String> roles) {
+    public UserInfoResponse(Long id, String jwtToken, ResponseCookie jwtCookie, String email, String username, List<String> roles) {
         this.id = id;
         this.jwtToken = jwtToken;
         this.jwtCookie = jwtCookie;
+        this.email = email;
         this.username = username;
         this.roles = roles;
     }
@@ -60,6 +60,14 @@ public class UserInfoResponse {
 
     public void setJwtCookie(ResponseCookie jwtCookie) {
         this.jwtCookie = jwtCookie;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getUsername() {

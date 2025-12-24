@@ -64,10 +64,10 @@ public class Cart {
     }
 
     public void setCartItem(CartItem cartItem) {
-        if (cartItem == null) {
+        if (cartItem == null || this.cartItems.contains(cartItem)) {
             return;
         }
-        this.cartItems.add(cartItem);
+        this.getCartItems().add(cartItem);
         if (!this.equals(cartItem.getCart())) {
             cartItem.setCart(this);
         }

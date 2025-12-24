@@ -1,18 +1,28 @@
 package com.ecommerce.project.service;
 
+import com.ecommerce.project.model.Cart;
 import com.ecommerce.project.payload.CartDTO;
+import com.ecommerce.project.payload.CartItemDTO;
+import com.ecommerce.project.payload.CartResponse;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
 
 public interface CartService {
-    CartDTO addProductToCart(Long cartId, Long productId, Integer quantity);
+    CartDTO addProductToCart(Long productId, Integer quantity);
+    String createOrUpdateCart(List<CartItemDTO> cartItemDTOS);
     List<CartDTO> getAllCarts();
-    CartDTO getUserCart(Long cartId);
-    CartDTO deleteCartItemFromCart(Long cartId, Long productId);
+    CartDTO getUserCart();
+    String clearCart();
+    CartDTO deleteCartItemFromUserCart(Long productId);
 
     @Transactional
-    CartDTO updateCartItemQuantity(Long cartId, Long productId, int quantity);
+    String deleteCartItemFromMultipleCarts(List<Cart> carts, Long productId);
 
-    void updateProductInCarts(Long cartId, Long productId);
+    @Transactional
+    CartDTO updateCartItemQuantity(Long productId, int quantity);
+
+    void updateProductInCarts(List<Cart> carts, Long productId);
+
+
 }
